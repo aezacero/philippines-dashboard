@@ -166,7 +166,7 @@ def find_bright_spots(measures: pd.DataFrame) -> list[Headline]:
     ]
 
 
-def find_lagging(measures: pd.DataFrame) -> list[Headline]:
+def find_trouble_spots(measures: pd.DataFrame) -> list[Headline]:
     wide = pivot_measures(measures)
     in_manila = set(measures.loc[measures["map_code"].str.startswith(METRO_MANILA), "place"])
 

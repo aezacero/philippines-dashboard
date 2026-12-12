@@ -3,7 +3,7 @@
 An interactive map of the Philippines' 117 provinces and large cities, showing which places beyond Manila and Cebu are growing, getting less poor, or falling behind.
 
 ## What it shows
-- **Findings:** cards for bright spots (Metro Manila's share of GDP, the fastest-growing economy, the biggest drop in poverty) and for places lagging behind (the slowest economy, the poorest place, rising poverty, shrinking population). Each card opens its map.
+- **Bright spots and trouble spots:** cards for Metro Manila's share of GDP, the fastest-growing economy and the biggest drop in poverty, and for the slowest economy, the poorest place, rising poverty and shrinking population. Each card sets the map below to its layer, years and place.
 - **Map layers**, by year or as growth between two years:
   - Economy: GDP per person and total GDP, after inflation
   - People: poverty rate (to 2025), income of the poorest 40% of families, middle-income families, crowding
@@ -47,7 +47,7 @@ uv run streamlit run app.py
 | Path | What it does |
 |---|---|
 | `app.py` | Page navigation |
-| `app_pages/` | One file per page: Findings, Map, So what, About, Sources |
+| `app_pages/` | One file per page: Overview, So what, About, Sources |
 | `src/ui.py` | The map, ranking and place breakdown shared by the pages |
 | `src/tables.py` | Turns the cleaned tables into map data, findings and ranks |
 | `src/charts.py` | Maps and charts, and how each measure is named, colored and formatted |

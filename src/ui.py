@@ -29,7 +29,7 @@ from src.tables import (
     build_industries,
     build_measures,
     find_bright_spots,
-    find_lagging,
+    find_trouble_spots,
     rank_place,
 )
 
@@ -104,7 +104,7 @@ def read_tables(modified: tuple[float, ...]) -> dict:
         "industries": build_industries(INTERIM, places),
         "flood_risk": build_flood_risk(INTERIM, places),
         "bright": find_bright_spots(measures),
-        "lagging": find_lagging(measures),
+        "trouble": find_trouble_spots(measures),
     }
 
 
