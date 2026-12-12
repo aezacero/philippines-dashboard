@@ -23,6 +23,67 @@ MODES = {
 }
 
 
+# one page of the tutorial each: a title and its text
+TUTORIAL = [
+    (
+        "Welcome",
+        (
+            "See which parts of the Philippines are growing and which are falling behind, beyond Manila and Cebu.\n\n"
+            "This takes four short steps. You can skip it and open it again with **How to use**."
+        ),
+    ),
+    (
+        "Start with a card",
+        (
+            "Switch between **Bright spots** (blue) and **Trouble spots** (orange).\n\n"
+            "Click **Show on map** on a card to see that finding on the map."
+        ),
+    ),
+    (
+        "Change the map",
+        (
+            "Above the map:\n"
+            "- **Layer:** GDP, poverty, income, crowding, industry or flood risk\n"
+            "- **View:** a single year, or growth between two years\n"
+            "- **Years:** drag the slider"
+        ),
+    ),
+    (
+        "Explore a place",
+        (
+            "Click a bar in the ranking, or type a place under **Highlight a place**.\n\n"
+            "You'll see its figures, where it ranks among cities or provinces, and what it produces. "
+            "Add up to 3 places to compare."
+        ),
+    ),
+]
+
+
+def change_step(step: int) -> None:
+    st.session_state["tutorial_step"] = step
+
+
+@st.dialog("How to use this map", width="medium")
+def show_tutorial() -> None:
+    step = st.session_state.get("tutorial_step", 0)
+    title, text = TUTORIAL[step]
+    st.progress((step + 1) / len(TUTORIAL), text=f"Step {step + 1} of {len(TUTORIAL)}")
+    st.subheader(title)
+    st.markdown(text)
+
+    last = step == len(TUTORIAL) - 1
+    with st.container(horizontal=True, horizontal_alignment="distribute"):
+        # these buttons only rerun the pop-up, so it stays open on the next step
+        st.button("Back", disabled=step == 0, on_click=change_step, args=(step - 1,), key="tutorial_back")
+        if not last:
+            st.button("Next", type="primary", on_click=change_step, args=(step + 1,), key="tutorial_next")
+        # a full rerun closes the pop-up
+        if st.button(
+            "Start exploring" if last else "Skip", type="primary" if last else "tertiary", key="tutorial_close"
+        ):
+            st.rerun()
+
+
 def reset_ranking() -> None:
     st.session_state["ranking_highest"] = True
 
@@ -47,13 +108,21 @@ st.caption("Where the country is growing, and where it's falling behind, beyond 
 
 # set through session state rather than default=, because other pages can pick the mode too
 st.session_state.setdefault("mode", "Bright spots")
-mode_name = st.segmented_control(
-    "Show",
-    list(MODES),
-    format_func=lambda name: f"{MODES[name][2]} {name}",
-    required=True,
-    key="mode",
-)
+with st.container(horizontal=True, vertical_alignment="bottom"):
+    mode_name = st.segmented_control(
+        "Show",
+        list(MODES),
+        format_func=lambda name: f"{MODES[name][2]} {name}",
+        required=True,
+        key="mode",
+    )
+    reopen = st.button("How to use", icon=":material/help:", type="tertiary", key="tutorial_open")
+
+# the tutorial opens by itself once per visit, and again from its button
+if reopen or not st.session_state.get("tutorial_seen"):
+    st.session_state["tutorial_seen"] = True
+    st.session_state["tutorial_step"] = 0
+    show_tutorial()
 mode, color, icon = MODES[mode_name]
 
 with st.container(horizontal=True):
