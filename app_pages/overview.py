@@ -62,7 +62,7 @@ def card_is_shown(headline: Headline) -> bool:
 
 tables = load_tables()
 
-st.title("Philippines Dashboard")
+st.title("Mapping Philippine Progress")
 st.caption("Where the country is growing, and where it's falling behind, beyond Manila and Cebu.")
 
 mode_name = st.segmented_control(

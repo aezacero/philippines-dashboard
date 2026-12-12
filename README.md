@@ -1,4 +1,4 @@
-# Philippines Dashboard
+# Mapping Philippine Progress
 
 An interactive map of the Philippines' 117 provinces and large cities, showing which places beyond Manila and Cebu are growing, getting less poor, or falling behind.
 

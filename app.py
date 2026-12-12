@@ -2,7 +2,7 @@ import streamlit as st
 
 from src.ui import check_data
 
-st.set_page_config(page_title="Philippines Dashboard", page_icon="🇵🇭", layout="wide")
+st.set_page_config(page_title="Mapping Philippine Progress", page_icon="🇵🇭", layout="wide")
 check_data()
 
 page = st.navigation(
