@@ -10,8 +10,10 @@ from src.ui import (
     load_shapes,
     load_tables,
     pick_year,
+    show_card_on_map,
     show_map,
     show_profile,
+    timeframe_key,
 )
 
 # each mode's findings, color and icon; blue and orange stay apart for colorblind readers
@@ -19,28 +21,6 @@ MODES = {
     "Bright spots": ("bright", "blue", ":material/trending_up:"),
     "Trouble spots": ("trouble", "orange", ":material/warning:"),
 }
-
-
-def show_card_on_map(headline: Headline) -> None:
-    """Set the map's own controls to a card's layer, years and place."""
-    layer, view = headline.layer, headline.view
-    st.session_state["layer"] = layer
-    st.session_state[f"view_{layer}"] = view
-    if view == "growth":
-        # a range slider's years can't be reset through session state, so a new key makes a fresh slider
-        st.session_state[f"timeframe_default_{layer}"] = (headline.start, headline.end)
-        st.session_state[f"timeframe_version_{layer}"] = st.session_state.get(f"timeframe_version_{layer}", 0) + 1
-    else:
-        st.session_state[f"slider_{layer}"] = st.session_state[f"box_{layer}"] = headline.end
-    st.session_state["map_highlight"] = headline.place
-    st.session_state["ranking_highest"] = headline.highest
-    # forget earlier ranking choices, so this card's end of the ranking shows
-    for key in [key for key in st.session_state if str(key).startswith("map_ranking_")]:
-        del st.session_state[key]
-
-
-def timeframe_key(layer: str) -> str:
-    return f"timeframe_{layer}_{st.session_state.get(f'timeframe_version_{layer}', 0)}"
 
 
 def reset_ranking() -> None:
@@ -65,10 +45,11 @@ tables = load_tables()
 st.title("Mapping Philippine Progress")
 st.caption("Where the country is growing, and where it's falling behind, beyond Manila and Cebu.")
 
+# set through session state rather than default=, because other pages can pick the mode too
+st.session_state.setdefault("mode", "Bright spots")
 mode_name = st.segmented_control(
     "Show",
     list(MODES),
-    default="Bright spots",
     format_func=lambda name: f"{MODES[name][2]} {name}",
     required=True,
     key="mode",

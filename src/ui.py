@@ -25,6 +25,7 @@ from src.charts import (
     growth_measure,
 )
 from src.tables import (
+    Headline,
     build_flood_risk,
     build_industries,
     build_measures,
@@ -381,3 +382,33 @@ def show_profile(place: str, tables: dict, key: str, prefix: str) -> None:
                 config=NO_TOOLBAR,
                 alt=f"Changes in {measure.name} in {', '.join(chosen)}",
             )
+
+
+def show_card_on_map(headline: Headline) -> None:
+    """Set the map's own controls to a card's layer, years and place."""
+    layer, view = headline.layer, headline.view
+    st.session_state["layer"] = layer
+    st.session_state[f"view_{layer}"] = view
+    if view == "growth":
+        # a range slider's years can't be reset through session state, so a new key makes a fresh slider
+        st.session_state[f"timeframe_default_{layer}"] = (headline.start, headline.end)
+        st.session_state[f"timeframe_version_{layer}"] = st.session_state.get(f"timeframe_version_{layer}", 0) + 1
+    else:
+        st.session_state[f"slider_{layer}"] = st.session_state[f"box_{layer}"] = headline.end
+    st.session_state["map_highlight"] = headline.place
+    st.session_state["ranking_highest"] = headline.highest
+    # forget earlier ranking choices, so this card's end of the ranking shows
+    for key in [key for key in st.session_state if str(key).startswith("map_ranking_")]:
+        del st.session_state[key]
+
+
+def timeframe_key(layer: str) -> str:
+    return f"timeframe_{layer}_{st.session_state.get(f'timeframe_version_{layer}', 0)}"
+
+
+def link_to_card(label: str, mode_name: str, headline: Headline) -> None:
+    """A button that opens the Overview page with this card shown on the map."""
+    if st.button(label, icon=":material/map:", key=f"link_{headline.label}"):
+        st.session_state["mode"] = mode_name
+        show_card_on_map(headline)
+        st.switch_page("app_pages/overview.py")

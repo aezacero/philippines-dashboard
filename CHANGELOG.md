@@ -2,6 +2,35 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] — CP3 to CP5
+
+### Added
+- Public GitHub repo and a live app on Streamlit Community Cloud, named *Mapping Philippine Progress*.
+- Overview page with a Bright spots / Trouble spots switch:
+  - Bright spots (blue): Metro Manila's 31% of GDP, Iligan as the fastest-growing economy (6.0% a year since 2019), Basilan's 37-point drop in poverty, and the 90 of 115 places where the poorest families caught up.
+  - Trouble spots (orange): Palawan's shrinking economy, Camarines Sur as the poorest place, 7 places where poverty rose, 25 places where the poorest families fell behind, and Dinagat Islands losing people.
+  - Each card sets the map below to its layer, years and place.
+- Map layers for poverty up to 2025, the poorest 40%'s income and middle families' income.
+- Place breakdown: latest figures with their change, rank among cities or provinces (for example "Highest of 82 provinces"), industries next to the national mix, and a chart comparing up to three other places.
+- About this project, Why this matters, and Sources and data issues pages.
+- `notebooks/01_clean.ipynb`: loads, checks and saves tidy tables to `data/interim/`, including poverty 2018–2025 with error margins and family income by tenth of families.
+- `notebooks/02_eda.ipynb`: questions and answers read from `data/interim/`.
+- `README.md` with what the app shows, the data sources and how to run it.
+
+### Changed
+- The app reads the cleaned tables in `data/interim/`; `src/prepare_data.py` now only matters for the map shapes.
+- Code split into `app.py` (navigation), `app_pages/` (one file per page), `src/ui.py` (map, ranking and breakdown) and `src/tables.py` (findings and ranks).
+- Map controls sit in one row above the map instead of in a sidebar.
+- A drop in poverty only counts as clear in the findings when it is larger than PSA's margin of error.
+- Makati and Taguig's growth is left blank across 2020 for GDP and across 2025 for family income, when their boundaries change.
+- Sources, method and data issues rewritten as short plain lines.
+- `02_maps.ipynb` renamed to `03_maps.ipynb`.
+
+### Removed
+- `01_eda.ipynb`, replaced by `01_clean.ipynb` and `02_eda.ipynb`.
+- Separate Compare places and Industries tabs; both are now part of the place breakdown.
+- National totals as headline numbers.
+
 ## [Unreleased] — CP1 to CP4
 
 ### Added

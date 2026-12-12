@@ -41,7 +41,8 @@ A map dashboard showing which parts of the Philippines are booming, progressing,
 | Same color range every year | A color always means the same amount | Rescaling each year |
 | Notebooks split by stage: `01_clean` saves tidy tables to `data/interim/`, `02_eda` asks the questions, `03_maps` draws maps | Cleaning stays separate from the questions, and every question reads the same tables | One notebook for cleaning and questions: grew hard to follow |
 | Dashboard reads the tidy tables in `data/interim/`, made by `01_clean`; only the map shapes still come from `src/prepare_data.py` | Cleaning lives in one place | A separate cleaning script for the app: the same cleaning twice |
-| One page centered on the map: layers in a sidebar, four headline findings that jump to the map, a profile for the chosen place | A first-time visitor starts from a finding, then explores | Tabs, and national totals as headline numbers |
+| An Overview page: bright-spot and trouble-spot cards (blue and orange) that set the map's own controls, the map with its controls above it, and a breakdown of the chosen place with its rank among cities or provinces. About, Why this matters and Sources get their own pages | A visitor starts from a finding and keeps exploring from there, without the page jumping | Layers in a sidebar (took space, distracting captions); a separate Findings page next to a Map page; national totals as headline numbers |
+| Public GitHub repo with the small cleaned tables (`data/interim/`, 1.7 MB) and map shapes (1.1 MB) committed; raw files stay out | Streamlit Community Cloud runs the app from the repo and has no storage of its own | Downloading the data when the app starts: slower and breaks if PSA's site changes |
 
 ## CP1 — First map (M) ✅
 One dataset, all the way to the screen.
@@ -69,7 +70,7 @@ One dataset, all the way to the screen.
 - [ ] **(You)** Write each booming measure as a formula in `02_eda.ipynb`, and choose one period for all four
 - [x] Download poverty and family income for 2018–2025, including income by tenth of families
 - [ ] Adjust income for inflation with each province's consumer price index
-- [ ] Count poverty as falling only when the change is larger than its error margin
+- [x] Count poverty as falling only when the change is larger than its error margin (in the findings cards; the map's change view still shows every change)
 - [x] Add a view switcher and top-10 and bottom-10 lists (GDP per person, poverty and crowding so far)
 - [ ] Add booming and progressing to the switcher
 - [x] Flag misleading values (Makati and Taguig)
@@ -79,27 +80,27 @@ One dataset, all the way to the screen.
 ## CP4 — Explore and compare (M)
 - [x] Choose a place to see its trends and year-on-year changes
 - [x] Compare up to four places side by side
-- [ ] **(You)** Pick the opening surprise. Candidate: Iloilo and Cagayan de Oro have higher GDP per person than Cebu City
+- [x] **(You)** Pick the opening surprise: four bright-spot and five trouble-spot cards. The "richer than Cebu City" card was dropped
 
 **Done when:** you can compare Iloilo, Cagayan de Oro and Cebu City without touching code.
 
 ## CP5 — 30-second test and sharing (S)
-- [ ] Add titles, units, sources and data years to every chart
+- [ ] Add titles, units, sources and data years to every chart (sources and data issues have their own page)
 - [ ] Add a "How to use" section to the dashboard
 - [ ] Show it to three people for 30 seconds and ask what surprised them
 - [ ] Fix the main thing that confused them
-- [ ] Put it online, if you want it public
+- [x] Put it online: public repo, deployed on Streamlit Community Cloud as *Mapping Philippine Progress*
 
 **Done when:** at least two of the three name a richer or progressing place unprompted.
 
 ## Progress
 | CP | What | Status | Branch / PR | Tests |
 |---|---|---|---|---|
-| CP1 | First map | ✅ done | no git yet | none yet |
-| CP2 | One clean table | 🟡 in progress | no git yet | none yet |
-| CP3 | The four views | 🟡 in progress | no git yet | none yet |
-| CP4 | Explore and compare | 🟡 in progress | no git yet | none yet |
-| CP5 | 30-second test and sharing | ⬜ not started | – | – |
+| CP1 | First map | ✅ done | `main` | none in repo |
+| CP2 | One clean table | 🟡 in progress | `main` | checks inside `01_clean.ipynb` |
+| CP3 | The four views | 🟡 in progress: booming formula next | `main` | click-through script, not in repo |
+| CP4 | Explore and compare | 🟡 in progress: compare and breakdown done | `main` | click-through script, not in repo |
+| CP5 | 30-second test and sharing | 🟡 in progress: online, not yet tested on people | `main` | – |
 
 ## Risks
 | Risk | Early sign | Fallback |
@@ -111,5 +112,4 @@ One dataset, all the way to the screen.
 
 ## Open questions
 - What poverty rate counts as "low"? Suggested start: 10%.
-- Should it be public? Online hosting may need a small data file in the repo, which your no-data-in-git rule forbids, or a download at startup.
 - For Part B: do the budget files separate formula transfers from other national money?
