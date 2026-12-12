@@ -22,7 +22,7 @@ st.subheader("How to read it")
 st.markdown(
     """
 - Big cities are counted separately from their province.
-- GDP is after inflation (2018 prices). Income isn't.
+- GDP is adjusted for inflation, using 2018 prices. Family income is in pesos of each year, not adjusted for inflation.
 - GDP per person is what a place produces per person, not what people earn.
 - Growth is the average yearly change. Poverty shows the change in percentage points.
 - Poorest 40% = the 4 lowest tenths of families in each place. Middle = the 5th and 6th tenths.

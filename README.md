@@ -47,7 +47,7 @@ uv run streamlit run app.py
 | Path | What it does |
 |---|---|
 | `app.py` | Page navigation |
-| `app_pages/` | One file per page: Overview, So what, About, Sources |
+| `app_pages/` | One file per page: Overview, Why this matters, About, Sources |
 | `src/ui.py` | The map, ranking and place breakdown shared by the pages |
 | `src/tables.py` | Turns the cleaned tables into map data, findings and ranks |
 | `src/charts.py` | Maps and charts, and how each measure is named, colored and formatted |

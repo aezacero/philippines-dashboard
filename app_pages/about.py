@@ -4,29 +4,26 @@ st.title("About this project")
 
 st.markdown(
     """
-Most talk about the Philippine economy is about Metro Manila and Cebu. I wanted to see the rest of the
-country: which provinces and cities are growing, which are getting less poor, and which are being left behind.
+I grew up in Metro Manila, and like a lot of people there, I saw the country from a Manila-centric point of view.
+School taught me Philippine history through a narrow lens, and the rest of the country stayed a bit of a mystery to
+me. That's especially true of the places that aren't tourist spots or famous beaches.
 
-The data covers all 117 places PSA reports GDP for: 82 provinces, 34 cities and Pateros.
+So I wanted to look past Metro Manila, Cebu, Davao and the other big cities you always hear about.
 
-### The questions
-1. **What** is booming?
-2. **Why?** Industries, flood risk, room to grow.
-3. **How?** A closer look at a few places.
-4. **So what?** What it means if you want to invest, move or start a business.
+**The question:** what's booming?
 
-The app covers the first two so far.
+First I had to decide what "booming" means. I settled on two things:
 
-### What "booming" means here
-Two things, both taken from how economists measure regional growth:
+- **The economy grows:** total GDP and GDP per person, after inflation.
+- **Life gets better for poorer families:** poverty falls, and income rises for the poorest 40% and for middle
+  families. PSA doesn't publish a median income for most years, so middle families stand in for it.
 
-- **The economy grows:** GDP after inflation, and population.
-- **Life gets better for poorer families:** poverty falls, and the poorest 40% of families earn more.
+**Then: why?** Industries are the main clue, along with climate risks like flooding. PSA's data only goes so far,
+so some causes are out of reach.
 
-A place can do one without the other, and that's often the interesting part.
+The map shows every province and large city, who's doing well and who isn't.
 
-### Built with
-Python, pandas, GeoPandas, Plotly and Streamlit.
+Built with Python, GeoPandas and Streamlit, with a lot of help from Claude Code.
 [Code on GitHub](https://github.com/aezacero/philippines-dashboard).
 """
 )
