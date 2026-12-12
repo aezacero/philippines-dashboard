@@ -1,0 +1,13 @@
+[theme]
+base = "dark"
+primaryColor = "#5b8def"
+backgroundColor = "#0b1220"
+secondaryBackgroundColor = "#16213a"
+textColor = "#f4f1e6"
+borderColor = "#2a3a5e"
+linkColor = "#fcd116"
+metricValueFontSize = "2.5rem"
+metricValueFontWeight = 700
+
+[browser]
+gatherUsageStats = false

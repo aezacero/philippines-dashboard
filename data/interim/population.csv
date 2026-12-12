@@ -1,0 +1,352 @@
+place,year,population,density
+City of Caloocan,2015,1583978,27990
+City of Las Piñas,2015,588894,17878
+City of Makati,2015,280150,12496
+City of Malabon,2015,365525,21953
+City of Mandaluyong,2015,386276,33736
+City of Manila,2015,1780148,42506
+City of Marikina,2015,450741,19479
+City of Muntinlupa,2015,504509,12811
+City of Navotas,2015,249463,22845
+City of Parañaque,2015,665822,13857
+Pasay City,2015,416522,23000
+City of Pasig,2015,755300,21704
+Quezon City,2015,2936116,17546
+City of San Juan,2015,122180,21286
+City of Taguig,2015,1107367,25586
+City of Valenzuela,2015,620422,13675
+Pateros,2015,63840,25035
+Abra,2015,241160,55
+Apayao,2015,119184,25
+Benguet,2015,446224,139
+City of Baguio,2015,345366,6004
+Ifugao,2015,202802,74
+Kalinga,2015,212680,66
+Mountain Province,2015,154590,56
+Ilocos Norte,2015,593081,179
+Ilocos Sur,2015,689668,260
+La Union,2015,786653,504
+Pangasinan,2015,2956726,557
+Batanes,2015,17246,83
+Cagayan,2015,1199320,126
+Isabela,2015,1593566,126
+Nueva Vizcaya,2015,452287,83
+Quirino,2015,188991,60
+Aurora,2015,214336,56
+Bataan,2015,760650,563
+Bulacan,2015,3292071,1119
+Nueva Ecija,2015,2151461,427
+Pampanga,2015,2198110,1005
+City of Angeles,2015,411634,6490
+Tarlac,2015,1366027,424
+Zambales,2015,590848,154
+City of Olongapo,2015,233040,1520
+Batangas,2015,2694335,989
+Cavite,2015,3678301,2894
+Laguna,2015,3035081,1792
+Quezon,2015,1856582,213
+City of Lucena,2015,266248,3240
+Rizal,2015,2884227,2920
+Marinduque,2015,234521,276
+Occidental Mindoro,2015,487414,71
+Oriental Mindoro,2015,844059,192
+Palawan,2015,849469,63
+City of Puerto Princesa,2015,255116,125
+Romblon,2015,292781,211
+Albay,2015,1314826,523
+Camarines Norte,2015,583313,263
+Camarines Sur,2015,1952544,341
+Catanduanes,2015,260964,178
+Masbate,2015,892393,218
+Sorsogon,2015,792949,398
+Aklan,2015,574823,336
+Antique,2015,582012,200
+Capiz,2015,761384,288
+Guimaras,2015,174613,294
+Iloilo,2015,1936423,411
+City of Iloilo,2015,447992,5719
+Negros Occidental,2015,2497261,323
+City of Bacolod,2015,561875,3497
+Negros Oriental,2015,1354995,253
+Siquijor,2015,95984,299
+Bohol,2015,1313560,312
+Cebu,2015,2938982,670
+City of Cebu,2015,922611,3147
+City of Lapu-Lapu,2015,408112,6930
+City of Mandaue,2015,362654,14062
+Biliran,2015,171612,325
+Eastern Samar,2015,467160,90
+Leyte,2015,1724679,347
+City of Tacloban,2015,242089,2346
+Northern Samar,2015,632379,191
+Samar,2015,780481,144
+Southern Leyte,2015,421750,278
+Zamboanga del Norte,2015,1011393,145
+Zamboanga del Sur,2015,1010674,236
+City of Zamboanga,2015,861799,561
+Zamboanga Sibugay,2015,633129,209
+City of Isabela,2015,112788,499
+Sulu,2015,824731,373
+Bukidnon,2015,1415226,151
+Camiguin,2015,88478,407
+Lanao del Norte,2015,676395,271
+City of Iligan,2015,342618,551
+Misamis Occidental,2015,602126,298
+Misamis Oriental,2015,888509,266
+City of Cagayan de Oro,2015,675950,1179
+Davao de Oro,2015,736107,140
+Davao del Norte,2015,1016332,276
+Davao del Sur,2015,632588,285
+City of Davao,2015,1632991,583
+Davao Occidental,2015,316342,154
+Davao Oriental,2015,558958,98
+Cotabato,2015,1187423,193
+Sarangani,2015,544261,141
+South Cotabato,2015,915289,226
+City of General Santos,2015,594446,1182
+Sultan Kudarat,2015,812095,143
+Agusan del Norte,2015,354503,132
+City of Butuan,2015,337063,487
+Agusan del Sur,2015,700653,71
+Dinagat Islands,2015,127152,154
+Surigao del Norte,2015,485088,236
+Surigao del Sur,2015,592250,104
+Basilan,2015,346579,280
+Lanao del Sur,2015,1045429,191
+Maguindanao del Norte,2015,836338,280
+Maguindanao del Sur,2015,637033,221
+Tawi-Tawi,2015,390715,293
+City of Caloocan,2020,1661584,29362
+City of Las Piñas,2020,606293,18406
+City of Makati,2020,292743,13057
+City of Malabon,2020,380522,22854
+City of Mandaluyong,2020,425758,37184
+City of Manila,2020,1846513,44091
+City of Marikina,2020,456059,19709
+City of Muntinlupa,2020,543445,13800
+City of Navotas,2020,247543,22669
+City of Parañaque,2020,689992,14360
+Pasay City,2020,440656,24332
+City of Pasig,2020,803159,23079
+Quezon City,2020,2960048,17689
+City of San Juan,2020,126347,22012
+City of Taguig,2020,1223595,28272
+City of Valenzuela,2020,714978,15759
+Pateros,2020,65227,25579
+Abra,2020,250985,57
+Apayao,2020,124366,26
+Benguet,2020,460683,144
+City of Baguio,2020,366358,6369
+Ifugao,2020,207498,75
+Kalinga,2020,229570,71
+Mountain Province,2020,158200,57
+Ilocos Norte,2020,609588,184
+Ilocos Sur,2020,706009,266
+La Union,2020,822352,526
+Pangasinan,2020,3163190,596
+Batanes,2020,18831,90
+Cagayan,2020,1268603,133
+Isabela,2020,1697050,135
+Nueva Vizcaya,2020,497432,91
+Quirino,2020,203828,65
+Aurora,2020,235750,61
+Bataan,2020,853373,632
+Bulacan,2020,3708890,1260
+Nueva Ecija,2020,2310134,459
+Pampanga,2020,2437709,1115
+City of Angeles,2020,462928,7298
+Tarlac,2020,1503456,466
+Zambales,2020,649615,170
+City of Olongapo,2020,260317,1698
+Batangas,2020,2908494,1067
+Cavite,2020,4344829,3419
+Laguna,2020,3382193,1997
+Quezon,2020,1950459,224
+City of Lucena,2020,278924,3394
+Rizal,2020,3330143,3371
+Marinduque,2020,239207,281
+Occidental Mindoro,2020,525354,77
+Oriental Mindoro,2020,908339,206
+Palawan,2020,939594,70
+City of Puerto Princesa,2020,307079,150
+Romblon,2020,308985,223
+Albay,2020,1374768,547
+Camarines Norte,2020,629699,284
+Camarines Sur,2020,2068244,362
+Catanduanes,2020,271879,185
+Masbate,2020,908920,222
+Sorsogon,2020,828655,416
+Aklan,2020,615475,360
+Antique,2020,612974,211
+Capiz,2020,804952,305
+Guimaras,2020,187842,316
+Iloilo,2020,2051899,436
+City of Iloilo,2020,457626,5842
+Negros Occidental,2020,2623172,340
+City of Bacolod,2020,600783,3739
+Negros Oriental,2020,1432990,268
+Siquijor,2020,103395,322
+Bohol,2020,1394329,331
+Cebu,2020,3325385,758
+City of Cebu,2020,964169,3289
+City of Lapu-Lapu,2020,497604,8450
+City of Mandaue,2020,364116,14118
+Biliran,2020,179312,340
+Eastern Samar,2020,477168,92
+Leyte,2020,1776847,358
+City of Tacloban,2020,251881,2441
+Northern Samar,2020,639186,193
+Samar,2020,793183,146
+Southern Leyte,2020,429573,283
+Zamboanga del Norte,2020,1047455,150
+Zamboanga del Sur,2020,1050668,245
+City of Zamboanga,2020,977234,636
+Zamboanga Sibugay,2020,669840,221
+City of Isabela,2020,130379,577
+Sulu,2020,1000108,452
+Bukidnon,2020,1541308,165
+Camiguin,2020,92808,427
+Lanao del Norte,2020,722902,290
+City of Iligan,2020,363115,584
+Misamis Occidental,2020,617333,305
+Misamis Oriental,2020,956900,287
+City of Cagayan de Oro,2020,728402,1271
+Davao de Oro,2020,767547,146
+Davao del Norte,2020,1125057,306
+Davao del Sur,2020,680481,306
+City of Davao,2020,1776949,635
+Davao Occidental,2020,317159,155
+Davao Oriental,2020,576343,101
+Cotabato,2020,1275185,207
+Sarangani,2020,558946,145
+South Cotabato,2020,975476,241
+City of General Santos,2020,697315,1387
+Sultan Kudarat,2020,854052,150
+Agusan del Norte,2020,387503,145
+City of Butuan,2020,372910,539
+Agusan del Sur,2020,739367,75
+Dinagat Islands,2020,128117,155
+Surigao del Norte,2020,534636,260
+Surigao del Sur,2020,642255,113
+Basilan,2020,426207,344
+Lanao del Sur,2020,1195518,218
+Maguindanao del Norte,2020,943500,315
+Maguindanao del Sur,2020,723758,252
+Tawi-Tawi,2020,440276,330
+City of Caloocan,2024,1712945,30269
+City of Las Piñas,2024,615549,18687
+City of Makati,2024,309770,13817
+City of Malabon,2024,389929,23419
+City of Mandaluyong,2024,465902,40690
+City of Manila,2024,1902590,45430
+City of Marikina,2024,471323,20368
+City of Muntinlupa,2024,552225,14023
+City of Navotas,2024,252878,23157
+City of Parañaque,2024,703245,14636
+Pasay City,2024,453186,25024
+City of Pasig,2024,853050,24513
+Quezon City,2024,3084270,18431
+City of San Juan,2024,134312,23399
+City of Taguig,2024,1308085,30224
+City of Valenzuela,2024,725173,15984
+Pateros,2024,67319,26400
+Abra,2024,246948,57
+Apayao,2024,126587,27
+Benguet,2024,473190,148
+City of Baguio,2024,368426,6405
+Ifugao,2024,208668,76
+Kalinga,2024,235391,73
+Mountain Province,2024,149775,54
+Ilocos Norte,2024,618850,187
+Ilocos Sur,2024,709991,268
+La Union,2024,825072,528
+Pangasinan,2024,3188540,601
+Batanes,2024,18937,91
+Cagayan,2024,1284676,134
+Isabela,2024,1733048,138
+Nueva Vizcaya,2024,530106,97
+Quirino,2024,210841,67
+Aurora,2024,240824,62
+Bataan,2024,891440,660
+Bulacan,2024,3876806,1318
+Nueva Ecija,2024,2395816,476
+Pampanga,2024,2586446,1183
+City of Angeles,2024,483452,7622
+Tarlac,2024,1568162,486
+Zambales,2024,681225,178
+City of Olongapo,2024,264903,1727
+Batangas,2024,2994795,1099
+Cavite,2024,4573884,3599
+Laguna,2024,3687345,2177
+Quezon,2024,1980338,227
+City of Lucena,2024,280331,3411
+Rizal,2024,3416541,3459
+Marinduque,2024,226522,266
+Occidental Mindoro,2024,511417,75
+Oriental Mindoro,2024,919504,209
+Palawan,2024,968795,72
+City of Puerto Princesa,2024,316384,154
+Romblon,2024,302824,219
+Albay,2024,1379398,549
+Camarines Norte,2024,604666,273
+Camarines Sur,2024,2063314,361
+Catanduanes,2024,261169,178
+Masbate,2024,910813,222
+Sorsogon,2024,845066,424
+Aklan,2024,634422,371
+Antique,2024,643173,221
+Capiz,2024,835098,316
+Guimaras,2024,192874,325
+Iloilo,2024,2082616,442
+City of Iloilo,2024,473728,6047
+Negros Occidental,2024,2680477,347
+City of Bacolod,2024,624787,3888
+Negros Oriental,2024,1492038,279
+Siquijor,2024,107642,335
+Bohol,2024,1412726,336
+Cebu,2024,3400522,775
+City of Cebu,2024,965332,3293
+City of Lapu-Lapu,2024,497813,8453
+City of Mandaue,2024,364482,14133
+Biliran,2024,184095,349
+Eastern Samar,2024,472683,91
+Leyte,2024,1823458,367
+City of Tacloban,2024,259353,2514
+Northern Samar,2024,645789,195
+Samar,2024,806179,149
+Southern Leyte,2024,434372,286
+Zamboanga del Norte,2024,1067067,153
+Zamboanga del Sur,2024,1045126,244
+City of Zamboanga,2024,1018849,663
+Zamboanga Sibugay,2024,661498,218
+City of Isabela,2024,151297,670
+Sulu,2024,1146097,518
+Bukidnon,2024,1601902,171
+Camiguin,2024,94892,437
+Lanao del Norte,2024,761725,306
+City of Iligan,2024,368132,592
+Misamis Occidental,2024,621993,308
+Misamis Oriental,2024,988065,296
+City of Cagayan de Oro,2024,741617,1294
+Davao de Oro,2024,783775,149
+Davao del Norte,2024,1143931,311
+Davao del Sur,2024,705129,317
+City of Davao,2024,1848947,660
+Davao Occidental,2024,317598,155
+Davao Oriental,2024,590042,103
+Cotabato,2024,1286142,209
+Sarangani,2024,580915,150
+South Cotabato,2024,1010009,249
+City of General Santos,2024,722059,1436
+Sultan Kudarat,2024,863651,152
+Agusan del Norte,2024,404100,151
+City of Butuan,2024,385530,557
+Agusan del Sur,2024,740531,75
+Dinagat Islands,2024,120533,146
+Surigao del Norte,2024,565644,275
+Surigao del Sur,2024,648858,114
+Basilan,2024,541947,437
+Lanao del Sur,2024,1368137,250
+Maguindanao del Norte,2024,1124811,376
+Maguindanao del Sur,2024,813243,283
+Tawi-Tawi,2024,482645,361

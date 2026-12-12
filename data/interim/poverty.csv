@@ -1,0 +1,469 @@
+place,year,poverty_rate,standard_error
+City of Manila,2018,3.0,
+City of Mandaluyong,2018,1.0,
+City of Marikina,2018,2.0,
+City of Pasig,2018,3.0,
+Quezon City,2018,2.0,
+City of San Juan,2018,1.0,
+City of Caloocan,2018,5.0,
+City of Malabon,2018,2.0,
+City of Navotas,2018,3.0,
+City of Valenzuela,2018,1.0,
+City of Las Piñas,2018,2.0,
+City of Makati,2018,0.0,
+City of Muntinlupa,2018,1.0,
+City of Parañaque,2018,1.0,
+Pasay City,2018,2.0,
+Pateros,2018,3.0,
+City of Taguig,2018,1.0,
+Abra,2018,19.0,
+Apayao,2018,20.0,
+Benguet,2018,9.0,
+City of Baguio,2018,2.0,
+Ifugao,2018,15.0,
+Kalinga,2018,12.0,
+Mountain Province,2018,25.0,
+Ilocos Norte,2018,5.0,
+Ilocos Sur,2018,8.0,
+La Union,2018,4.0,
+Pangasinan,2018,13.0,
+Batanes,2018,10.0,
+Cagayan,2018,16.0,
+Isabela,2018,17.0,
+Nueva Vizcaya,2018,16.0,
+Quirino,2018,13.0,
+Aurora,2018,16.0,
+Bataan,2018,8.0,
+Bulacan,2018,5.0,
+Nueva Ecija,2018,9.0,
+Pampanga,2018,3.0,
+City of Angeles,2018,2.0,
+Tarlac,2018,11.0,
+Zambales,2018,19.0,
+City of Olongapo,2018,6.0,
+Batangas,2018,11.0,
+Cavite,2018,5.0,
+Laguna,2018,4.0,
+Quezon,2018,15.0,
+City of Lucena,2018,5.0,
+Rizal,2018,5.0,
+Marinduque,2018,15.0,
+Occidental Mindoro,2018,22.0,
+Oriental Mindoro,2018,11.0,
+Palawan,2018,15.0,
+City of Puerto Princesa,2018,4.0,
+Romblon,2018,28.0,
+Albay,2018,21.0,
+Camarines Norte,2018,31.0,
+Camarines Sur,2018,28.0,
+Catanduanes,2018,20.0,
+Masbate,2018,33.0,
+Sorsogon,2018,26.0,
+Aklan,2018,12.0,
+Antique,2018,19.0,
+Capiz,2018,6.0,
+Guimaras,2018,10.0,
+Iloilo,2018,20.0,
+City of Iloilo,2018,4.0,
+Negros Occidental,2018,23.0,
+City of Bacolod,2018,5.0,
+Negros Oriental,2018,26.0,
+Siquijor,2018,10.0,
+Bohol,2018,21.0,
+Cebu,2018,19.0,
+City of Cebu,2018,7.0,
+City of Lapu-Lapu,2018,7.0,
+City of Mandaue,2018,6.0,
+Biliran,2018,20.0,
+Eastern Samar,2018,50.0,
+Leyte,2018,31.0,
+City of Tacloban,2018,8.0,
+Northern Samar,2018,34.0,
+Southern Leyte,2018,24.0,
+Samar,2018,29.0,
+Zamboanga del Norte,2018,45.0,
+Zamboanga del Sur,2018,36.0,
+City of Zamboanga,2018,10.0,
+Zamboanga Sibugay,2018,35.0,
+City of Isabela,2018,51.0,
+Bukidnon,2018,28.0,
+Camiguin,2018,24.0,
+Lanao del Norte,2018,31.0,
+City of Iligan,2018,16.0,
+Misamis Occidental,2018,27.0,
+Misamis Oriental,2018,21.0,
+City of Cagayan de Oro,2018,9.0,
+Davao del Norte,2018,13.0,
+Davao del Sur,2018,18.0,
+City of Davao,2018,10.0,
+Davao Oriental,2018,38.0,
+Davao de Oro,2018,25.0,
+Davao Occidental,2018,41.0,
+Cotabato,2018,29.0,
+Sarangani,2018,42.0,
+South Cotabato,2018,20.0,
+City of General Santos,2018,15.0,
+Sultan Kudarat,2018,32.0,
+Agusan del Norte,2018,28.0,
+City of Butuan,2018,21.0,
+Agusan del Sur,2018,38.0,
+Surigao del Norte,2018,34.0,
+Surigao del Sur,2018,25.0,
+Dinagat Islands,2018,33.0,
+Basilan,2018,74.0,
+Lanao del Sur,2018,71.0,
+Maguindanao del Norte,2018,,
+Maguindanao del Sur,2018,,
+Sulu,2018,83.0,
+Tawi-Tawi,2018,22.0,
+City of Manila,2021,1.7,0.6
+City of Manila,2023,2.4,0.6
+City of Manila,2025,1.1,0.5
+City of Mandaluyong,2021,0.7,0.4
+City of Mandaluyong,2023,0.5,0.3
+City of Mandaluyong,2025,0.7,0.4
+City of Marikina,2021,2.6,0.6
+City of Marikina,2023,0.9,0.4
+City of Marikina,2025,1.0,0.4
+City of Pasig,2021,3.5,0.7
+City of Pasig,2023,3.3,0.8
+City of Pasig,2025,0.9,0.4
+Quezon City,2021,3.0,0.7
+Quezon City,2023,1.3,0.4
+Quezon City,2025,1.7,0.5
+City of San Juan,2021,0.0,0.0
+City of San Juan,2023,0.0,0.0
+City of San Juan,2025,0.0,0.0
+City of Caloocan,2021,6.0,0.9
+City of Caloocan,2023,3.0,0.7
+City of Caloocan,2025,2.0,0.5
+City of Malabon,2021,4.6,0.8
+City of Malabon,2023,2.3,0.5
+City of Malabon,2025,2.0,0.6
+City of Navotas,2021,5.1,0.8
+City of Navotas,2023,3.9,0.7
+City of Navotas,2025,2.0,0.5
+City of Valenzuela,2021,2.1,0.4
+City of Valenzuela,2023,1.3,0.4
+City of Valenzuela,2025,0.5,0.3
+City of Las Piñas,2021,3.9,0.8
+City of Las Piñas,2023,1.3,0.4
+City of Las Piñas,2025,0.6,0.3
+City of Makati,2021,1.5,0.5
+City of Makati,2023,1.0,0.5
+City of Makati,2025,0.8,0.7
+City of Muntinlupa,2021,2.5,0.6
+City of Muntinlupa,2023,0.1,0.1
+City of Muntinlupa,2025,0.5,0.3
+City of Parañaque,2021,4.3,1.0
+City of Parañaque,2023,0.9,0.5
+City of Parañaque,2025,0.6,0.3
+Pasay City,2021,4.0,0.9
+Pasay City,2023,0.7,0.5
+Pasay City,2025,0.6,0.3
+Pateros,2021,4.5,1.1
+Pateros,2023,1.4,0.7
+Pateros,2025,0.0,0.0
+City of Taguig,2021,6.5,0.9
+City of Taguig,2023,3.2,0.8
+City of Taguig,2025,1.4,0.5
+Abra,2021,21.5,1.9
+Abra,2023,13.7,2.0
+Abra,2025,6.6,1.1
+Apayao,2021,6.8,1.4
+Apayao,2023,5.8,1.5
+Apayao,2025,4.5,1.2
+Benguet,2021,8.5,1.0
+Benguet,2023,6.4,1.2
+Benguet,2025,1.9,0.5
+City of Baguio,2021,1.7,0.5
+City of Baguio,2023,0.8,0.3
+City of Baguio,2025,0.1,0.1
+Ifugao,2021,8.1,1.4
+Ifugao,2023,7.4,1.1
+Ifugao,2025,9.6,1.2
+Kalinga,2021,8.3,1.5
+Kalinga,2023,4.3,1.0
+Kalinga,2025,3.8,0.7
+Mountain Province,2021,22.2,2.1
+Mountain Province,2023,16.8,1.9
+Mountain Province,2025,14.2,2.1
+Ilocos Norte,2021,2.5,0.6
+Ilocos Norte,2023,0.5,0.3
+Ilocos Norte,2025,0.0,0.0
+Ilocos Sur,2021,15.1,1.6
+Ilocos Sur,2023,7.0,1.1
+Ilocos Sur,2025,3.5,0.6
+La Union,2021,9.3,1.2
+La Union,2023,8.7,1.3
+La Union,2025,3.0,0.8
+Pangasinan,2021,17.9,1.5
+Pangasinan,2023,16.1,1.9
+Pangasinan,2025,8.6,1.3
+Batanes,2021,3.4,0.9
+Batanes,2023,4.4,1.1
+Batanes,2025,2.4,0.9
+Cagayan,2021,10.1,1.3
+Cagayan,2023,8.2,1.3
+Cagayan,2025,4.9,1.1
+Isabela,2021,20.3,1.9
+Isabela,2023,11.7,1.4
+Isabela,2025,8.9,1.0
+Nueva Vizcaya,2021,15.3,2.0
+Nueva Vizcaya,2023,11.5,1.6
+Nueva Vizcaya,2025,4.7,1.1
+Quirino,2021,9.1,1.2
+Quirino,2023,10.2,1.4
+Quirino,2025,5.7,1.0
+Aurora,2021,21.6,2.4
+Aurora,2023,15.3,1.7
+Aurora,2025,10.4,1.3
+Bataan,2021,11.6,1.2
+Bataan,2023,9.0,1.1
+Bataan,2025,3.7,0.7
+Bulacan,2021,11.0,1.6
+Bulacan,2023,8.6,1.0
+Bulacan,2025,4.4,0.7
+Nueva Ecija,2021,13.9,1.7
+Nueva Ecija,2023,10.2,1.6
+Nueva Ecija,2025,0.0,0.0
+Pampanga,2021,5.3,1.0
+Pampanga,2023,2.0,0.5
+Pampanga,2025,0.4,0.2
+City of Angeles,2021,3.0,0.7
+City of Angeles,2023,0.6,0.3
+City of Angeles,2025,0.6,0.3
+Tarlac,2021,11.9,1.1
+Tarlac,2023,9.9,1.5
+Tarlac,2025,4.9,1.0
+Zambales,2021,29.1,2.1
+Zambales,2023,19.2,1.8
+Zambales,2025,9.1,1.3
+City of Olongapo,2021,11.8,1.4
+City of Olongapo,2023,11.5,1.5
+City of Olongapo,2025,4.9,1.0
+Batangas,2021,6.3,1.2
+Batangas,2023,7.6,1.2
+Batangas,2025,1.4,0.4
+Cavite,2021,10.1,1.5
+Cavite,2023,6.7,1.1
+Cavite,2025,2.0,0.5
+Laguna,2021,9.5,1.3
+Laguna,2023,7.9,1.1
+Laguna,2025,5.0,1.0
+Quezon,2021,23.3,2.3
+Quezon,2023,11.0,1.6
+Quezon,2025,12.8,2.0
+City of Lucena,2021,9.5,1.6
+City of Lucena,2023,4.8,1.1
+City of Lucena,2025,6.5,1.3
+Rizal,2021,6.9,1.2
+Rizal,2023,8.5,1.2
+Rizal,2025,4.0,0.8
+Marinduque,2021,22.1,1.7
+Marinduque,2023,13.2,1.4
+Marinduque,2025,8.4,1.0
+Occidental Mindoro,2021,30.3,2.3
+Occidental Mindoro,2023,28.1,3.5
+Occidental Mindoro,2025,20.2,2.8
+Oriental Mindoro,2021,18.1,2.5
+Oriental Mindoro,2023,20.6,2.4
+Oriental Mindoro,2025,20.1,2.2
+Palawan,2021,15.7,1.9
+Palawan,2023,27.2,3.3
+Palawan,2025,16.1,1.9
+City of Puerto Princesa,2021,7.5,1.4
+City of Puerto Princesa,2023,6.5,1.1
+City of Puerto Princesa,2025,4.8,1.3
+Romblon,2021,40.1,2.1
+Romblon,2023,32.3,2.3
+Romblon,2025,20.4,1.6
+Albay,2021,20.4,2.0
+Albay,2023,24.7,1.7
+Albay,2025,19.8,1.8
+Camarines Norte,2021,22.2,1.8
+Camarines Norte,2023,24.9,1.7
+Camarines Norte,2025,15.3,1.8
+Camarines Sur,2021,38.7,2.4
+Camarines Sur,2023,29.4,2.2
+Camarines Sur,2025,30.4,2.5
+Catanduanes,2021,23.5,2.0
+Catanduanes,2023,30.6,2.3
+Catanduanes,2025,24.1,2.2
+Masbate,2021,27.7,2.2
+Masbate,2023,19.2,1.8
+Masbate,2025,19.2,2.0
+Sorsogon,2021,30.0,2.2
+Sorsogon,2023,37.9,2.2
+Sorsogon,2025,21.8,2.0
+Aklan,2021,20.2,2.4
+Aklan,2023,4.6,0.8
+Aklan,2025,0.0,0.0
+Antique,2021,23.7,2.2
+Antique,2023,18.9,2.1
+Antique,2025,8.5,1.2
+Capiz,2021,9.5,1.5
+Capiz,2023,13.4,1.7
+Capiz,2025,9.9,1.5
+Guimaras,2021,10.0,1.4
+Guimaras,2023,6.5,1.8
+Guimaras,2025,3.1,0.9
+Iloilo,2021,20.8,2.2
+Iloilo,2023,17.7,1.7
+Iloilo,2025,10.7,1.2
+City of Iloilo,2021,4.7,0.8
+City of Iloilo,2023,3.7,0.8
+City of Iloilo,2025,1.7,0.5
+Negros Occidental,2021,25.8,2.1
+Negros Occidental,2023,32.7,2.7
+Negros Occidental,2025,26.3,2.3
+City of Bacolod,2021,5.0,0.8
+City of Bacolod,2023,9.3,1.3
+City of Bacolod,2025,5.0,0.9
+Negros Oriental,2021,29.3,2.5
+Negros Oriental,2023,32.1,2.7
+Negros Oriental,2025,17.6,2.0
+Siquijor,2021,3.4,1.1
+Siquijor,2023,5.5,1.4
+Siquijor,2025,0.7,0.4
+Bohol,2021,23.8,1.8
+Bohol,2023,19.0,2.0
+Bohol,2025,15.6,1.8
+Cebu,2021,36.5,2.7
+Cebu,2023,21.9,1.9
+Cebu,2025,15.0,1.5
+City of Cebu,2021,14.0,1.5
+City of Cebu,2023,7.6,1.1
+City of Cebu,2025,4.5,0.9
+City of Lapu-Lapu,2021,14.7,1.5
+City of Lapu-Lapu,2023,8.6,1.1
+City of Lapu-Lapu,2025,4.4,1.0
+City of Mandaue,2021,15.1,1.5
+City of Mandaue,2023,7.2,1.3
+City of Mandaue,2025,3.3,0.6
+Biliran,2021,27.2,2.1
+Biliran,2023,13.1,1.3
+Biliran,2025,12.4,1.3
+Eastern Samar,2021,37.7,2.7
+Eastern Samar,2023,33.4,2.3
+Eastern Samar,2025,28.7,2.3
+Leyte,2021,29.2,2.4
+Leyte,2023,29.3,2.0
+Leyte,2025,19.4,1.9
+City of Tacloban,2021,15.6,1.8
+City of Tacloban,2023,15.5,2.0
+City of Tacloban,2025,6.2,0.9
+Northern Samar,2021,25.9,2.0
+Northern Samar,2023,29.2,2.3
+Northern Samar,2025,18.9,1.6
+Southern Leyte,2021,21.5,1.7
+Southern Leyte,2023,11.9,1.4
+Southern Leyte,2025,5.8,0.9
+Samar,2021,33.9,2.3
+Samar,2023,32.3,2.2
+Samar,2025,20.3,1.9
+Zamboanga del Norte,2021,50.8,2.7
+Zamboanga del Norte,2023,47.6,2.9
+Zamboanga del Norte,2025,25.4,2.0
+Zamboanga del Sur,2021,29.1,2.6
+Zamboanga del Sur,2023,40.1,2.7
+Zamboanga del Sur,2025,17.3,2.0
+City of Zamboanga,2021,5.6,0.9
+City of Zamboanga,2023,11.1,1.8
+City of Zamboanga,2025,9.4,1.3
+Zamboanga Sibugay,2021,34.0,2.4
+Zamboanga Sibugay,2023,24.2,1.8
+Zamboanga Sibugay,2025,0.0,0.0
+City of Isabela,2021,17.3,2.4
+City of Isabela,2023,16.0,2.8
+City of Isabela,2025,5.2,1.7
+Sulu,2021,52.9,2.8
+Sulu,2023,20.7,2.3
+Sulu,2025,16.2,1.9
+Bukidnon,2021,29.2,2.5
+Bukidnon,2023,27.0,2.2
+Bukidnon,2025,27.7,2.3
+Camiguin,2021,20.6,2.0
+Camiguin,2023,14.5,2.0
+Camiguin,2025,8.2,1.3
+Lanao del Norte,2021,42.9,3.1
+Lanao del Norte,2023,41.5,3.1
+Lanao del Norte,2025,27.6,2.5
+City of Iligan,2021,16.3,1.8
+City of Iligan,2023,15.9,1.6
+City of Iligan,2025,11.6,1.5
+Misamis Occidental,2021,24.7,2.3
+Misamis Occidental,2023,30.2,1.9
+Misamis Occidental,2025,11.2,1.4
+Misamis Oriental,2021,25.1,2.0
+Misamis Oriental,2023,22.8,1.7
+Misamis Oriental,2025,23.4,1.8
+City of Cagayan de Oro,2021,10.5,1.4
+City of Cagayan de Oro,2023,10.3,1.2
+City of Cagayan de Oro,2025,6.6,1.1
+Davao del Norte,2021,10.6,1.6
+Davao del Norte,2023,11.1,1.7
+Davao del Norte,2025,4.5,1.6
+Davao del Sur,2021,17.6,1.6
+Davao del Sur,2023,14.3,1.5
+Davao del Sur,2025,10.3,1.3
+City of Davao,2021,7.7,1.3
+City of Davao,2023,12.3,3.3
+City of Davao,2025,6.4,1.1
+Davao Oriental,2021,30.4,2.3
+Davao Oriental,2023,38.9,2.2
+Davao Oriental,2025,18.2,1.7
+Davao de Oro,2021,23.9,2.1
+Davao de Oro,2023,10.2,1.4
+Davao de Oro,2025,4.9,0.8
+Davao Occidental,2021,43.4,2.9
+Davao Occidental,2023,27.9,3.0
+Davao Occidental,2025,16.5,2.0
+Cotabato,2021,27.2,2.8
+Cotabato,2023,23.9,3.1
+Cotabato,2025,13.8,2.3
+Sarangani,2021,41.1,2.7
+Sarangani,2023,30.7,2.9
+Sarangani,2025,22.1,2.5
+South Cotabato,2021,18.3,2.4
+South Cotabato,2023,17.9,2.4
+South Cotabato,2025,9.4,1.7
+City of General Santos,2021,14.1,1.4
+City of General Santos,2023,8.2,1.2
+City of General Santos,2025,5.9,1.0
+Sultan Kudarat,2021,30.2,2.8
+Sultan Kudarat,2023,34.3,3.4
+Sultan Kudarat,2025,22.2,2.6
+Agusan del Norte,2021,32.4,2.2
+Agusan del Norte,2023,22.7,2.3
+Agusan del Norte,2025,10.5,1.6
+City of Butuan,2021,29.1,2.1
+City of Butuan,2023,16.5,1.7
+City of Butuan,2025,6.4,1.2
+Agusan del Sur,2021,41.3,2.5
+Agusan del Sur,2023,32.2,2.6
+Agusan del Sur,2025,19.0,2.3
+Surigao del Norte,2021,27.6,3.1
+Surigao del Norte,2023,10.0,1.2
+Surigao del Norte,2025,8.5,1.2
+Surigao del Sur,2021,31.2,2.3
+Surigao del Sur,2023,16.2,1.8
+Surigao del Sur,2025,6.8,1.2
+Dinagat Islands,2021,33.3,3.2
+Dinagat Islands,2023,29.4,2.3
+Dinagat Islands,2025,20.4,2.7
+Basilan,2021,53.5,2.8
+Basilan,2023,46.2,2.5
+Basilan,2025,16.7,1.8
+Lanao del Sur,2021,10.9,1.1
+Lanao del Sur,2023,17.9,1.7
+Lanao del Sur,2025,5.7,0.8
+Maguindanao del Norte,2021,,
+Maguindanao del Norte,2023,40.3,2.4
+Maguindanao del Norte,2025,28.4,2.6
+Maguindanao del Sur,2021,,
+Maguindanao del Sur,2023,43.3,2.7
+Maguindanao del Sur,2025,25.6,2.5
+Tawi-Tawi,2021,36.5,3.1
+Tawi-Tawi,2023,41.8,3.5
+Tawi-Tawi,2025,17.3,2.0

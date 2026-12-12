@@ -1,0 +1,118 @@
+place,kind,map_code
+City of Caloocan,city,PHL.013.003.001
+City of Las Piñas,city,PHL.013.004.001
+City of Makati,city,PHL.013.004.002
+City of Malabon,city,PHL.013.003.002
+City of Mandaluyong,city,PHL.013.002.001
+City of Manila,city,PHL.013.001.001
+City of Marikina,city,PHL.013.002.002
+City of Muntinlupa,city,PHL.013.004.003
+City of Navotas,city,PHL.013.003.003
+City of Parañaque,city,PHL.013.004.004
+Pasay City,city,PHL.013.004.005
+City of Pasig,city,PHL.013.002.003
+Quezon City,city,PHL.013.002.004
+City of San Juan,city,PHL.013.002.005
+City of Taguig,city,PHL.013.004.007
+City of Valenzuela,city,PHL.013.003.004
+Pateros,city,PHL.013.004.006
+Abra,province,PHL.014.001
+Apayao,province,PHL.014.006
+Benguet,province,PHL.014.002
+Ifugao,province,PHL.014.003
+Kalinga,province,PHL.014.004
+Mountain Province,province,PHL.014.005
+City of Baguio,city,PHL.014.002.002
+Ilocos Norte,province,PHL.001.001
+Ilocos Sur,province,PHL.001.002
+La Union,province,PHL.001.003
+Pangasinan,province,PHL.001.004
+Batanes,province,PHL.002.001
+Cagayan,province,PHL.002.002
+Isabela,province,PHL.002.003
+Nueva Vizcaya,province,PHL.002.004
+Quirino,province,PHL.002.005
+Aurora,province,PHL.003.007
+Bataan,province,PHL.003.001
+Bulacan,province,PHL.003.002
+Nueva Ecija,province,PHL.003.003
+Pampanga,province,PHL.003.004
+Tarlac,province,PHL.003.005
+Zambales,province,PHL.003.006
+City of Angeles,city,PHL.003.004.001
+City of Olongapo,city,PHL.003.006.007
+Batangas,province,PHL.004.001
+Cavite,province,PHL.004.002
+Laguna,province,PHL.004.003
+Quezon,province,PHL.004.004
+Rizal,province,PHL.004.005
+City of Lucena,city,PHL.004.004.018
+Marinduque,province,PHL.016.001
+Occidental Mindoro,province,PHL.016.002
+Oriental Mindoro,province,PHL.016.003
+Palawan,province,PHL.016.004
+Romblon,province,PHL.016.005
+City of Puerto Princesa,city,PHL.016.004.016
+Albay,province,PHL.005.001
+Camarines Norte,province,PHL.005.002
+Camarines Sur,province,PHL.005.003
+Catanduanes,province,PHL.005.004
+Masbate,province,PHL.005.005
+Sorsogon,province,PHL.005.006
+Aklan,province,PHL.006.001
+Antique,province,PHL.006.002
+Capiz,province,PHL.006.003
+Guimaras,province,PHL.006.006
+Iloilo,province,PHL.006.004
+City of Iloilo,city,PHL.006.004.021
+Negros Occidental,province,PHL.006.005
+Negros Oriental,province,PHL.007.003
+Siquijor,province,PHL.007.004
+City of Bacolod,city,PHL.006.005.001
+Bohol,province,PHL.007.001
+Cebu,province,PHL.007.002
+City of Cebu,city,PHL.007.002.017
+City of Lapu-Lapu,city,PHL.007.002.026
+City of Mandaue,city,PHL.007.002.030
+Biliran,province,PHL.008.006
+Eastern Samar,province,PHL.008.001
+Leyte,province,PHL.008.002
+Northern Samar,province,PHL.008.003
+Samar,province,PHL.008.004
+Southern Leyte,province,PHL.008.005
+City of Tacloban,city,PHL.008.002.039
+Sulu,province,PHL.017.003
+Zamboanga del Norte,province,PHL.009.001
+Zamboanga del Sur,province,PHL.009.002
+Zamboanga Sibugay,province,PHL.009.003
+City of Isabela,city,PHL.009.004.001
+City of Zamboanga,city,PHL.009.002.021
+Bukidnon,province,PHL.010.001
+Camiguin,province,PHL.010.002
+Lanao del Norte,province,PHL.010.003
+Misamis Occidental,province,PHL.010.004
+Misamis Oriental,province,PHL.010.005
+City of Cagayan de Oro,city,PHL.010.005.005
+City of Iligan,city,PHL.010.003.004
+Davao de Oro,province,PHL.011.004
+Davao del Norte,province,PHL.011.001
+Davao del Sur,province,PHL.011.002
+Davao Occidental,province,PHL.011.005
+Davao Oriental,province,PHL.011.003
+City of Davao,city,PHL.011.002.002
+Cotabato,province,PHL.012.001
+Sarangani,province,PHL.012.004
+South Cotabato,province,PHL.012.002
+Sultan Kudarat,province,PHL.012.003
+City of General Santos,city,PHL.012.002.002
+Agusan del Norte,province,PHL.015.001
+Agusan del Sur,province,PHL.015.002
+Dinagat Islands,province,PHL.015.005
+Surigao del Norte,province,PHL.015.003
+Surigao del Sur,province,PHL.015.004
+City of Butuan,city,PHL.015.001.002
+Basilan,province,PHL.017.001
+Lanao del Sur,province,PHL.017.002
+Maguindanao del Norte,province,PHL.017.005
+Maguindanao del Sur,province,PHL.017.006
+Tawi-Tawi,province,PHL.017.004

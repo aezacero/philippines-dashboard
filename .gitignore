@@ -1,0 +1,28 @@
+.DS_Store
+__pycache__/
+.ipynb_checkpoints/
+.env
+data/
+outputs/
+*.pt
+*.pkl
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# the app's small cleaned tables and map shapes are tracked so the deployed app can read them
+!data/
+data/*
+!data/interim/
+data/interim/*
+!data/interim/*.csv
+!data/processed/
+data/processed/*
+!data/processed/shapes.geojson
+
+# local tooling
+CLAUDE.md
+.claude/
+.agents/
+tests/

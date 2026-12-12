@@ -1,0 +1,115 @@
+# Philippines Dashboard: Part A plan
+
+## Goal
+A map dashboard showing which parts of the Philippines are booming, progressing, poor or crowded, beyond Manila and Cebu.
+
+**Done when:** after 30 seconds, someone who hasn't seen it can name one place that is richer than they thought and one that is progressing a lot.
+
+## Context & constraints
+- **Timeline:** personal project, no deadline assumed.
+- **Stack:** Python, uv, pandas, GeoPandas, Streamlit, Plotly.
+- **Data:**
+  - PSA OpenSTAT API: GDP for 117 places (2018–2025), poverty (2018, 2021, 2023), population (2010, 2015, 2020, 2024) and density.
+  - HDX `cod-ab-phl`: map boundaries.
+- **Learning goal:** joining datasets by place, and turning vague words into metrics.
+
+## Scope
+**In**
+- The 117 provinces and large cities with GDP figures
+- Four views: booming, progressing, poor, crowded
+- A page for each place, with year-on-year charts and side-by-side comparison
+
+**Out (for now)**
+- Town-level detail
+- Local budgets and the budget-surprise model (Part B)
+- Typhoon risk, tourism, news
+- Growth prediction
+- A single "best city" score
+
+## Design decisions
+| Decision | Why | Rejected |
+|---|---|---|
+| 117 places | Complete map, no blank areas | Town level: no GDP data |
+| Separate views | Disagreements between views are the story | One blended score hides them |
+| Streamlit | All Python, quick to share | JavaScript web app: more to learn at once |
+| Booming has two parts. **Economic boom:** total GDP growth after inflation, and population growth. **Inclusive improvement:** the fall in poverty, and the income growth of the poorest 40% of families | Based on established economics: places people move to grow in output and population (Rosen–Roback, Glaeser 1995), and growth counts as inclusive when it reaches poor people (Kakwani & Pernia 2000; the World Bank's bottom-40% "shared prosperity" measure). Average income can rise because only the rich get richer | GDP growth alone: ignores whether families benefit. Causes such as industry, flood risk or crowding in the definition: they would then "explain" booming by construction |
+| Poor = % of people below the poverty line | Official measure, with error margins | GDP per person: not household income |
+| Crowded = people per km² | Published by PSA | "Overpopulated": no agreed cutoff |
+| Boundary-file codes as the map key, stored in `src/place_codes.csv` | PSA and the map spell names differently | Joining the map on names |
+| GDP shown in constant 2018 prices | Changes over time aren't just inflation | Current prices: only fair within one year |
+| Log color scale for GDP and crowding | Makati and Manila would wash out everywhere else | Ordinary scale |
+| Same color range every year | A color always means the same amount | Rescaling each year |
+| Notebooks split by stage: `01_clean` saves tidy tables to `data/interim/`, `02_eda` asks the questions, `03_maps` draws maps | Cleaning stays separate from the questions, and every question reads the same tables | One notebook for cleaning and questions: grew hard to follow |
+| Dashboard reads the tidy tables in `data/interim/`, made by `01_clean`; only the map shapes still come from `src/prepare_data.py` | Cleaning lives in one place | A separate cleaning script for the app: the same cleaning twice |
+| One page centered on the map: layers in a sidebar, four headline findings that jump to the map, a profile for the chosen place | A first-time visitor starts from a finding, then explores | Tabs, and national totals as headline numbers |
+
+## CP1 — First map (M) ✅
+One dataset, all the way to the screen.
+- [x] Set up the project folder and dependencies
+- [x] Download GDP per person and save the raw file unchanged
+- [x] Download the boundaries and build one shape for each of the 117 places, cutting large cities out of their provinces
+- [x] **(You)** Build the table matching PSA place names to map codes
+- [x] Show GDP per person on a Streamlit map
+
+**Done when:** the app runs locally, all 117 places are colored, and none are unmatched.
+
+## CP2 — One clean table (M)
+- [x] Add total GDP, poverty, population and density
+- [ ] **(You)** Decide what to do where tables disagree on boundaries
+  - Cotabato City has a poverty rate but no GDP of its own, so it isn't on the map
+  - The Maguindanao provinces have no poverty rate before 2023, and San Juan has none after 2018
+  - PSA's land area doesn't match the map for some places (Rizal: 988 vs about 1,680 km²)
+  - The population behind GDP differs from the census (Basilan 2024: 13% lower)
+- [x] Add checks: 117 places, no duplicates, missing values listed
+- [ ] Compare five values with PSA's website
+
+**Done when:** one table covers all 117 places, checks pass, and five values match PSA's website.
+
+## CP3 — The four views (M)
+- [ ] **(You)** Write each booming measure as a formula in `02_eda.ipynb`, and choose one period for all four
+- [x] Download poverty and family income for 2018–2025, including income by tenth of families
+- [ ] Adjust income for inflation with each province's consumer price index
+- [ ] Count poverty as falling only when the change is larger than its error margin
+- [x] Add a view switcher and top-10 and bottom-10 lists (GDP per person, poverty and crowding so far)
+- [ ] Add booming and progressing to the switcher
+- [x] Flag misleading values (Makati and Taguig)
+
+**Done when:** you can switch between four views and explain why the top place in each one ranks first.
+
+## CP4 — Explore and compare (M)
+- [x] Choose a place to see its trends and year-on-year changes
+- [x] Compare up to four places side by side
+- [ ] **(You)** Pick the opening surprise. Candidate: Iloilo and Cagayan de Oro have higher GDP per person than Cebu City
+
+**Done when:** you can compare Iloilo, Cagayan de Oro and Cebu City without touching code.
+
+## CP5 — 30-second test and sharing (S)
+- [ ] Add titles, units, sources and data years to every chart
+- [ ] Add a "How to use" section to the dashboard
+- [ ] Show it to three people for 30 seconds and ask what surprised them
+- [ ] Fix the main thing that confused them
+- [ ] Put it online, if you want it public
+
+**Done when:** at least two of the three name a richer or progressing place unprompted.
+
+## Progress
+| CP | What | Status | Branch / PR | Tests |
+|---|---|---|---|---|
+| CP1 | First map | ✅ done | no git yet | none yet |
+| CP2 | One clean table | 🟡 in progress | no git yet | none yet |
+| CP3 | The four views | 🟡 in progress | no git yet | none yet |
+| CP4 | Explore and compare | 🟡 in progress | no git yet | none yet |
+| CP5 | 30-second test and sharing | ⬜ not started | – | – |
+
+## Risks
+| Risk | Early sign | Fallback |
+|---|---|---|
+| Map shapes don't match the 117 places | Blank or double-counted areas in CP1 | Start with regions and add places gradually |
+| Boundary changes distort GDP per person | Extreme jumps, like Makati's +153% | Flag the place and leave it out of rankings |
+| "Richer" is misread as household wealth | Testers talk about salaries | Label it "GDP per person" and show poverty beside it |
+| Small poverty changes are only survey noise | Wide error margins | Show "no clear change" |
+
+## Open questions
+- What poverty rate counts as "low"? Suggested start: 10%.
+- Should it be public? Online hosting may need a small data file in the repo, which your no-data-in-git rule forbids, or a download at startup.
+- For Part B: do the budget files separate formula transfers from other national money?

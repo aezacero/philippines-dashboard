@@ -1,0 +1,118 @@
+place,kind,map_code,province
+City of Caloocan,city,PHL.013.003.001,PH13075
+City of Las Piñas,city,PHL.013.004.001,PH13076
+City of Makati,city,PHL.013.004.002,PH13076
+City of Malabon,city,PHL.013.003.002,PH13075
+City of Mandaluyong,city,PHL.013.002.001,PH13074
+City of Manila,city,PHL.013.001.001,PH13039
+City of Marikina,city,PHL.013.002.002,PH13074
+City of Muntinlupa,city,PHL.013.004.003,PH13076
+City of Navotas,city,PHL.013.003.003,PH13075
+City of Parañaque,city,PHL.013.004.004,PH13076
+Pasay City,city,PHL.013.004.005,PH13076
+City of Pasig,city,PHL.013.002.003,PH13074
+Quezon City,city,PHL.013.002.004,PH13074
+City of San Juan,city,PHL.013.002.005,PH13074
+City of Taguig,city,PHL.013.004.007,PH13076
+City of Valenzuela,city,PHL.013.003.004,PH13075
+Pateros,city,PHL.013.004.006,PH13076
+Abra,province,PHL.014.001,PH14001
+Apayao,province,PHL.014.006,PH14081
+Benguet,province,PHL.014.002,PH14011
+Ifugao,province,PHL.014.003,PH14027
+Kalinga,province,PHL.014.004,PH14032
+Mountain Province,province,PHL.014.005,PH14044
+City of Baguio,city,PHL.014.002.002,PH14011
+Ilocos Norte,province,PHL.001.001,PH01028
+Ilocos Sur,province,PHL.001.002,PH01029
+La Union,province,PHL.001.003,PH01033
+Pangasinan,province,PHL.001.004,PH01055
+Batanes,province,PHL.002.001,PH02009
+Cagayan,province,PHL.002.002,PH02015
+Isabela,province,PHL.002.003,PH02031
+Nueva Vizcaya,province,PHL.002.004,PH02050
+Quirino,province,PHL.002.005,PH02057
+Aurora,province,PHL.003.007,PH03077
+Bataan,province,PHL.003.001,PH03008
+Bulacan,province,PHL.003.002,PH03014
+Nueva Ecija,province,PHL.003.003,PH03049
+Pampanga,province,PHL.003.004,PH03054
+Tarlac,province,PHL.003.005,PH03069
+Zambales,province,PHL.003.006,PH03071
+City of Angeles,city,PHL.003.004.001,PH03054
+City of Olongapo,city,PHL.003.006.007,PH03071
+Batangas,province,PHL.004.001,PH04010
+Cavite,province,PHL.004.002,PH04021
+Laguna,province,PHL.004.003,PH04034
+Quezon,province,PHL.004.004,PH04056
+Rizal,province,PHL.004.005,PH04058
+City of Lucena,city,PHL.004.004.018,PH04056
+Marinduque,province,PHL.016.001,PH17040
+Occidental Mindoro,province,PHL.016.002,PH17051
+Oriental Mindoro,province,PHL.016.003,PH17052
+Palawan,province,PHL.016.004,PH17053
+Romblon,province,PHL.016.005,PH17059
+City of Puerto Princesa,city,PHL.016.004.016,PH17053
+Albay,province,PHL.005.001,PH05005
+Camarines Norte,province,PHL.005.002,PH05016
+Camarines Sur,province,PHL.005.003,PH05017
+Catanduanes,province,PHL.005.004,PH05020
+Masbate,province,PHL.005.005,PH05041
+Sorsogon,province,PHL.005.006,PH05062
+Aklan,province,PHL.006.001,PH06004
+Antique,province,PHL.006.002,PH06006
+Capiz,province,PHL.006.003,PH06019
+Guimaras,province,PHL.006.006,PH06079
+Iloilo,province,PHL.006.004,PH06030
+City of Iloilo,city,PHL.006.004.021,PH06030
+Negros Occidental,province,PHL.006.005,PH06045
+Negros Oriental,province,PHL.007.003,PH07046
+Siquijor,province,PHL.007.004,PH07061
+City of Bacolod,city,PHL.006.005.001,PH06045
+Bohol,province,PHL.007.001,PH07012
+Cebu,province,PHL.007.002,PH07022
+City of Cebu,city,PHL.007.002.017,PH07022
+City of Lapu-Lapu,city,PHL.007.002.026,PH07022
+City of Mandaue,city,PHL.007.002.030,PH07022
+Biliran,province,PHL.008.006,PH08078
+Eastern Samar,province,PHL.008.001,PH08026
+Leyte,province,PHL.008.002,PH08037
+Northern Samar,province,PHL.008.003,PH08048
+Samar,province,PHL.008.004,PH08060
+Southern Leyte,province,PHL.008.005,PH08064
+City of Tacloban,city,PHL.008.002.039,PH08037
+Sulu,province,PHL.017.003,PH19066
+Zamboanga del Norte,province,PHL.009.001,PH09072
+Zamboanga del Sur,province,PHL.009.002,PH09073
+Zamboanga Sibugay,province,PHL.009.003,PH09083
+City of Isabela,city,PHL.009.004.001,PH09097
+City of Zamboanga,city,PHL.009.002.021,PH09073
+Bukidnon,province,PHL.010.001,PH10013
+Camiguin,province,PHL.010.002,PH10018
+Lanao del Norte,province,PHL.010.003,PH10035
+Misamis Occidental,province,PHL.010.004,PH10042
+Misamis Oriental,province,PHL.010.005,PH10043
+City of Cagayan de Oro,city,PHL.010.005.005,PH10043
+City of Iligan,city,PHL.010.003.004,PH10035
+Davao de Oro,province,PHL.011.004,PH11082
+Davao del Norte,province,PHL.011.001,PH11023
+Davao del Sur,province,PHL.011.002,PH11024
+Davao Occidental,province,PHL.011.005,PH11086
+Davao Oriental,province,PHL.011.003,PH11025
+City of Davao,city,PHL.011.002.002,PH11024
+Cotabato,province,PHL.012.001,PH12047
+Sarangani,province,PHL.012.004,PH12080
+South Cotabato,province,PHL.012.002,PH12063
+Sultan Kudarat,province,PHL.012.003,PH12065
+City of General Santos,city,PHL.012.002.002,PH12063
+Agusan del Norte,province,PHL.015.001,PH16002
+Agusan del Sur,province,PHL.015.002,PH16003
+Dinagat Islands,province,PHL.015.005,PH16085
+Surigao del Norte,province,PHL.015.003,PH16067
+Surigao del Sur,province,PHL.015.004,PH16068
+City of Butuan,city,PHL.015.001.002,PH16002
+Basilan,province,PHL.017.001,PH19007
+Lanao del Sur,province,PHL.017.002,PH19036
+Maguindanao del Norte,province,PHL.017.005,PH19087
+Maguindanao del Sur,province,PHL.017.006,PH19088
+Tawi-Tawi,province,PHL.017.004,PH19070
