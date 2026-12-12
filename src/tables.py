@@ -61,87 +61,214 @@ def build_flood_risk(interim: Path, places: pd.DataFrame) -> pd.DataFrame:
 
 @dataclass(frozen=True)
 class Headline:
-    """One finding for the top of the page, and what the map should show for it."""
+    """One finding for a card, and the map that goes with it."""
 
     label: str
     value: str
     detail: str
     layer: str
+    # "level" shows the end year; "growth" shows the change from start to end
+    view: str
     start: int
     end: int
+    # which end of the ranking to show next to the map
+    highest: bool = True
     place: str | None = None
 
 
-def find_headlines(measures: pd.DataFrame) -> list[Headline]:
-    """Four findings that point a first-time visitor to places worth a look."""
-    wide = {
+def pivot_measures(measures: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """One table per measure: a row per place, a column per year."""
+    return {
         name: rows.pivot(index="place", columns="year", values="value") for name, rows in measures.groupby("measure")
     }
+
+
+def yearly_growth(table: pd.DataFrame, start: int, end: int) -> pd.Series:
+    return ((table[end] / table[start]) ** (1 / (end - start)) - 1) * 100
+
+
+def poverty_change(wide: dict[str, pd.DataFrame], start: int, end: int) -> tuple[pd.Series, pd.Series]:
+    """Each place's change in poverty rate, and whether it is bigger than its 95% error margin."""
+    rate, error = wide["poverty_rate"], wide["poverty_error"]
+    change = rate[end] - rate[start]
+    margin = 1.96 * (error[end] ** 2 + error[start] ** 2) ** 0.5
+    return change.dropna(), change.abs() > margin
+
+
+def income_gap(wide: dict[str, pd.DataFrame], start: int, end: int) -> pd.Series:
+    """How much faster the poorest 40%'s income grew than the average family's, before inflation."""
+    poorest = wide["poorest_40_income"][end] / wide["poorest_40_income"][start]
+    average = wide["average_income"][end] / wide["average_income"][start]
+    return (poorest - average).dropna()
+
+
+def find_bright_spots(measures: pd.DataFrame) -> list[Headline]:
+    wide = pivot_measures(measures)
     in_manila = set(measures.loc[measures["map_code"].str.startswith(METRO_MANILA), "place"])
 
-    # Metro Manila's share of the country's output and people
-    gdp = wide["total_gdp_current"]
-    last_gdp = int(gdp.columns.max())
-    people = wide["population"]
-    last_census = int(people.columns.max())
+    gdp, people = wide["total_gdp_current"], wide["population"]
+    last_gdp, last_census = int(gdp.columns.max()), int(people.columns.max())
     gdp_share = gdp.loc[gdp.index.isin(in_manila), last_gdp].sum() / gdp[last_gdp].sum() * 100
     people_share = people.loc[people.index.isin(in_manila), last_census].sum() / people[last_census].sum() * 100
 
-    # yearly growth after inflation since 2019, the last year before the pandemic
+    # 2019 is the last year before the pandemic
     real = wide["total_gdp"]
-    yearly = ((real[last_gdp] / real[2019]) ** (1 / (last_gdp - 2019)) - 1) * 100
-    country = ((real[last_gdp].sum() / real[2019].sum()) ** (1 / (last_gdp - 2019)) - 1) * 100
-    outside = yearly.drop(in_manila, errors="ignore").sort_values(ascending=False)
+    growth = yearly_growth(real, 2019, last_gdp).drop(in_manila, errors="ignore").sort_values(ascending=False)
+    country = yearly_growth(real.sum().to_frame().T, 2019, last_gdp).iloc[0]
 
-    # a fall counts only if it is bigger than its 95% error margin
-    rate, error = wide["poverty_rate"], wide["poverty_error"]
-    last_poverty = int(rate.columns.max())
-    fall = rate[last_poverty] - rate[2021]
-    margin = 1.96 * (error[last_poverty] ** 2 + error[2021] ** 2) ** 0.5
-    clear_falls = fall[(fall < 0) & (fall.abs() > margin)].sort_values()
+    last_poverty = int(wide["poverty_rate"].columns.max())
+    change, clear = poverty_change(wide, 2021, last_poverty)
+    falls = change[clear & (change < 0)].sort_values()
 
-    # the poorest 40% against all families, before inflation, which affects both the same way
     last_income = int(wide["poorest_40_income"].columns.max())
-    poorest = wide["poorest_40_income"][last_income] / wide["poorest_40_income"][2021]
-    average = wide["average_income"][last_income] / wide["average_income"][2021]
-    compared = (poorest - average).dropna()
+    gap = income_gap(wide, 2021, last_income)
 
     return [
         Headline(
             label="The Manila gap",
             value=f"{gdp_share:.0f}% of GDP",
-            detail=f"Metro Manila produces {gdp_share:.0f}% of the country's GDP with {people_share:.0f}% of its "
-            f"people ({last_gdp} and {last_census}).",
+            detail=f"from {people_share:.0f}% of the people",
             layer="total_gdp",
-            start=2019,
+            view="level",
+            start=last_gdp,
             end=last_gdp,
         ),
         Headline(
             label="Fastest-growing economy",
-            value=f"{outside.index[0]}",
-            detail=f"{outside.iloc[0]:.1f}% a year after inflation, 2019–{last_gdp}, against {country:.1f}% for the "
-            f"country. Next: {outside.index[1]} and {outside.index[2]}.",
+            value=growth.index[0],
+            detail=f"{growth.iloc[0]:.1f}% a year since 2019 (country: {country:.1f}%)",
             layer="total_gdp",
+            view="growth",
             start=2019,
             end=last_gdp,
-            place=outside.index[0],
+            place=growth.index[0],
         ),
         Headline(
-            label="Biggest fall in poverty",
-            value=f"{clear_falls.index[0]}",
-            detail=f"{clear_falls.iloc[0]:+.0f} points, 2021–{last_poverty}, as reported by PSA. "
-            f"{len(clear_falls)} places had a fall larger than its error margin.",
+            label="Biggest drop in poverty",
+            value=falls.index[0],
+            detail=f"{falls.iloc[0]:+.0f} points since 2021. {len(falls)} places fell by more than the margin of error",
             layer="poverty_rate",
+            view="growth",
             start=2021,
             end=last_poverty,
-            place=clear_falls.index[0],
+            highest=False,
+            place=falls.index[0],
         ),
         Headline(
-            label="Who gained more",
-            value=f"{(compared > 0).sum()} of {len(compared)} places",
-            detail=f"The poorest 40% of families gained faster than the average family, 2021–{last_income}.",
+            label="Poorest families caught up",
+            value=f"{(gap > 0).sum()} of {len(gap)} places",
+            detail=f"where the poorest 40%'s income grew faster than average, 2021–{last_income}",
             layer="poorest_40_income",
+            view="growth",
             start=2021,
             end=last_income,
         ),
     ]
+
+
+def find_lagging(measures: pd.DataFrame) -> list[Headline]:
+    wide = pivot_measures(measures)
+    in_manila = set(measures.loc[measures["map_code"].str.startswith(METRO_MANILA), "place"])
+
+    real = wide["total_gdp"]
+    last_gdp = int(real.columns.max())
+    growth = yearly_growth(real, 2019, last_gdp).drop(in_manila, errors="ignore").sort_values()
+
+    rate = wide["poverty_rate"]
+    last_poverty = int(rate.columns.max())
+    poorest = rate[last_poverty].sort_values(ascending=False)
+    change, clear = poverty_change(wide, 2021, last_poverty)
+    rises = change[change > 0].sort_values(ascending=False)
+    clear_rises = rises[clear.reindex(rises.index, fill_value=False)]
+
+    last_income = int(wide["poorest_40_income"].columns.max())
+    gap = income_gap(wide, 2021, last_income).sort_values()
+
+    people = wide["population"]
+    first_census, last_census = 2020, int(people.columns.max())
+    shrinking = (people[last_census] / people[first_census] - 1).mul(100).sort_values()
+
+    rise_detail = (
+        f"since 2021. Only {clear_rises.index[0]}'s rise ({clear_rises.iloc[0]:+.1f}) is beyond the margin of error"
+    )
+    if len(clear_rises) != 1:
+        rise_detail = f"since 2021. {len(clear_rises)} are beyond the margin of error"
+    return [
+        Headline(
+            label="Slowest economy",
+            value=growth.index[0],
+            detail=f"{growth.iloc[0]:+.1f}% a year since 2019. Next: {growth.index[1]}, {growth.index[2]}",
+            layer="total_gdp",
+            view="growth",
+            start=2019,
+            end=last_gdp,
+            highest=False,
+            place=growth.index[0],
+        ),
+        Headline(
+            label="Poorest place",
+            value=poorest.index[0],
+            detail=f"{poorest.iloc[0]:.0f}% below the poverty line in {last_poverty}. "
+            f"Next: {poorest.index[1]}, {poorest.index[2]}",
+            layer="poverty_rate",
+            view="level",
+            start=last_poverty,
+            end=last_poverty,
+            place=poorest.index[0],
+        ),
+        Headline(
+            label="Poverty went up",
+            value=f"{len(rises)} places",
+            detail=rise_detail,
+            layer="poverty_rate",
+            view="growth",
+            start=2021,
+            end=last_poverty,
+            place=clear_rises.index[0] if len(clear_rises) else rises.index[0],
+        ),
+        Headline(
+            label="Poorest families fell behind",
+            value=f"{(gap < 0).sum()} of {len(gap)} places",
+            detail=f"where the average family's income grew faster, 2021–{last_income}. Widest gap: {gap.index[0]}",
+            layer="poorest_40_income",
+            view="growth",
+            start=2021,
+            end=last_income,
+            highest=False,
+            place=gap.index[0],
+        ),
+        Headline(
+            label="Losing people",
+            value=shrinking.index[0],
+            detail=f"{shrinking.iloc[0]:.1f}% since {first_census}. Next: {shrinking.index[1]}, {shrinking.index[2]}",
+            layer="density",
+            view="growth",
+            start=first_census,
+            end=last_census,
+            highest=False,
+            place=shrinking.index[0],
+        ),
+    ]
+
+
+def ordinal(number: int) -> str:
+    suffix = "th" if 10 <= number % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(number % 10, "th")
+    return f"{number}{suffix}"
+
+
+def rank_place(measures: pd.DataFrame, places: pd.DataFrame, place: str, key: str) -> str:
+    """'3rd highest of 35 cities': the place's latest rank among places of its own kind."""
+    kind = places.set_index("place")["kind"].get(place)
+    peers = places.loc[places["kind"] == kind, "place"]
+    rows = measures[(measures["measure"] == key) & measures["place"].isin(peers)]
+    if place not in set(rows["place"]):
+        return ""
+    year = rows.loc[rows["place"] == place, "year"].max()
+    values = rows[rows["year"] == year].set_index("place")["value"]
+    from_top = int(values.rank(ascending=False, method="min")[place])
+    from_bottom = int(values.rank(ascending=True, method="min")[place])
+    # count from whichever end is closer, so it reads "2nd lowest" rather than "81st highest"
+    rank, word = (from_top, "highest") if from_top <= from_bottom else (from_bottom, "lowest")
+    group = "cities" if kind == "city" else "provinces"
+    position = word.capitalize() if rank == 1 else f"{ordinal(rank)} {word}"
+    return f"{position} of {len(values)} {group}"

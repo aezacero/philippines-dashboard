@@ -1,0 +1,383 @@
+"""The map, ranking and place profile, shared by the Findings and Map pages."""
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+from src.charts import (
+    BOUNDARY_CHANGES,
+    GROUP_OF,
+    INDUSTRY_GROUPS,
+    MEASURES,
+    PLACE_COLORS,
+    Measure,
+    calculate_growth,
+    draw_change,
+    draw_industry_map,
+    draw_industry_shares,
+    draw_map,
+    draw_ranking,
+    draw_trend,
+    find_biggest_industries,
+    growth_measure,
+)
+from src.tables import (
+    build_flood_risk,
+    build_industries,
+    build_measures,
+    find_bright_spots,
+    find_lagging,
+    rank_place,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+INTERIM = ROOT / "data" / "interim"
+SHAPES = ROOT / "data" / "processed" / "shapes.geojson"
+TABLES = ["places", "gdp", "population", "poverty", "income", "industries", "flood"]
+
+LAYERS = [
+    "gdp_per_person",
+    "total_gdp",
+    "poverty_rate",
+    "poorest_40_income",
+    "middle_income",
+    "density",
+    "industry",
+    "flood_risk",
+]
+LAYER_HELP = {
+    "gdp_per_person": "What a place produces per person, after inflation.",
+    "total_gdp": "The size of the economy, after inflation.",
+    "poverty_rate": "Share of people below the official poverty line.",
+    "poorest_40_income": "Average yearly income of the poorest 40% of families, before inflation.",
+    "middle_income": "Income of the middle 20% of families, close to the median. Before inflation.",
+    "density": "People per square km.",
+    "industry": "Each place's biggest industry.",
+    "flood_risk": "Share of people living where a 1-in-100-year flood goes above 30 cm.",
+}
+# how each profile figure is written, with a short unit
+PROFILE_FORMATS = {
+    "gdp_per_person": "₱{:,.0f}",
+    "total_gdp": "₱{:,.0f}B",
+    "poverty_rate": "{:.1f}%",
+    "poorest_40_income": "₱{:,.0f}",
+    "middle_income": "₱{:,.0f}",
+    "density": "{:,.0f}/km²",
+}
+# Plotly's toolbar covers the legends
+NO_TOOLBAR = {"displayModeBar": False}
+
+
+@dataclass
+class Layer:
+    """What the map shows: the values per place and how to describe them."""
+
+    data: pd.DataFrame
+    measure: Measure
+    title: str
+    note: str
+    # industry groups in the legend, for the biggest-industry map only
+    groups: list[str] | None = None
+
+
+def check_data() -> None:
+    missing = [name for name in TABLES if not (INTERIM / f"{name}.csv").exists()]
+    if missing:
+        st.error(f"Missing tables in data/interim: {', '.join(missing)}. Run `notebooks/01_clean.ipynb` first.")
+        st.stop()
+    if not SHAPES.exists():
+        st.error("No map shapes yet. Run `uv run python src/prepare_data.py` first.")
+        st.stop()
+
+
+# cached, so files are read again only when they change on disk, not on every click
+@st.cache_data
+def read_tables(modified: tuple[float, ...]) -> dict:
+    places = pd.read_csv(INTERIM / "places.csv")
+    measures = build_measures(INTERIM, places)
+    return {
+        "places": places,
+        "measures": measures,
+        "industries": build_industries(INTERIM, places),
+        "flood_risk": build_flood_risk(INTERIM, places),
+        "bright": find_bright_spots(measures),
+        "lagging": find_lagging(measures),
+    }
+
+
+@st.cache_data
+def read_shapes(modified: float) -> dict:
+    return json.loads(SHAPES.read_text())
+
+
+def load_tables() -> dict:
+    return read_tables(tuple((INTERIM / f"{name}.csv").stat().st_mtime for name in TABLES))
+
+
+def load_shapes() -> dict:
+    return read_shapes(SHAPES.stat().st_mtime)
+
+
+def copy_state(source: str, target: str) -> None:
+    st.session_state[target] = st.session_state[source]
+
+
+def pick_year(years: list[int], key: str) -> int:
+    """A slider and a box for the same year: changing one updates the other."""
+    slider, box = f"slider_{key}", f"box_{key}"
+    for widget in (slider, box):
+        st.session_state.setdefault(widget, years[-1])
+    st.select_slider("Year", years, key=slider, on_change=copy_state, args=(slider, box), width=240)
+    st.selectbox("Type a year", years, key=box, on_change=copy_state, args=(box, slider), width=110)
+    return st.session_state[slider]
+
+
+def layer_years(tables: dict, key: str, view: str) -> list[int]:
+    rows = layer_rows(tables, key, view)
+    return sorted(rows["year"].unique().tolist()) if "year" in rows else []
+
+
+def layer_rows(tables: dict, key: str, view: str) -> pd.DataFrame:
+    """The rows behind a layer, in the units the map shows."""
+    measures = tables["measures"]
+    if key == "flood_risk":
+        return tables["flood_risk"]
+    if key == "industry":
+        return tables["industries"][tables["industries"]["place"] != "Philippines"]
+    # land area doesn't change, and population isn't rounded like density is
+    name = "population" if key == "density" and view == "growth" else key
+    rows = measures[measures["measure"] == name]
+    return rows.assign(value=rows["value"] / 1e9) if key == "total_gdp" else rows
+
+
+def build_layer(tables: dict, key: str, view: str, start: int, end: int, group: str | None = None) -> Layer:
+    """The values to color the map with, for one layer, view and pair of years."""
+    measure = MEASURES[key]
+    rows = layer_rows(tables, key, view)
+    if key == "flood_risk":
+        return Layer(rows, measure, measure.name, "Cities show the figure for the province around them.")
+
+    if view == "growth":
+        if group:
+            rows = rows[rows["industry"].map(GROUP_OF) == group]
+            # min_count keeps a fully hidden group missing instead of zero
+            rows = rows.groupby(["place", "map_code", "year"])["constant"].sum(min_count=1)
+            rows = rows.rename("value").reset_index()
+        data = calculate_growth(rows, start, end, measure)
+        note = ""
+        if measure.boundary_break and start < measure.boundary_break <= end:
+            note = "Makati and Taguig are blank: their boundaries changed in between."
+        if "before inflation" in measure.unit:
+            note += " Before inflation."
+        measure = growth_measure(measure, group or measure.name, data["value"])
+        return Layer(data, measure, f"{measure.name}, {start}–{end}", note.strip())
+
+    data = rows[rows["year"] == end]
+    if key != "industry":
+        return Layer(data, measure, f"{measure.name}, {end}", "")
+
+    # the same groups every year, so the legend doesn't change
+    leading = {group for _, one_year in rows.groupby("year") for group in find_biggest_industries(one_year)["group"]}
+    groups = [group for group in INDUSTRY_GROUPS if group in leading]
+    data = find_biggest_industries(data)
+    counts = data["group"].value_counts()
+    note = f"{counts.index[0]} leads in {counts.iloc[0]} of {len(data)} places."
+    return Layer(data, measure, f"Biggest industry, {end}", note, groups)
+
+
+def highlight_clicked_bar(chart: str, key: str) -> None:
+    """Highlight the place whose bar was clicked; clicking it again removes the highlight."""
+    points = st.session_state[chart].selection.points
+    if points:
+        place = points[0]["y"]
+        st.session_state[key] = None if st.session_state.get(key) == place else place
+
+
+def describe_place(layer: Layer, ranked: pd.DataFrame, place: str, highest: bool) -> str:
+    """One line with a place's value, and its rank among the ranked places."""
+    rows = layer.data.set_index("place")
+    if place not in rows.index:
+        return f"**{place}:** no data"
+    value = layer.measure.label(rows.loc[place, "value"])
+    if "industry" in rows:
+        return f"**{place}:** {rows.loc[place, 'industry']}, {value}"
+    ranks = ranked.set_index("place")["value"].rank(ascending=not highest, method="min")
+    rank = f", number {ranks[place]:.0f} of {len(ranks)}" if place in ranks else ""
+    return f"**{place}:** {value}{rank}"
+
+
+def show_map(
+    layer: Layer, tables: dict, shapes: dict, prefix: str, highlight_key: str, highest: bool = True
+) -> str | None:
+    """The map next to a clickable ranking. Returns the highlighted place."""
+    places = tables["places"]
+    measure, data = layer.measure, layer.data
+    # the box that sets this comes after the map, but its value is already known when the script reruns
+    highlight = st.session_state.get(highlight_key)
+    map_codes = places.set_index("place")["map_code"]
+
+    map_column, ranking_column = st.columns([3, 2])
+    with map_column:
+        st.subheader(layer.title)
+        unit = "Colored by type of industry" if layer.groups else measure.unit[0].upper() + measure.unit[1:]
+        st.caption(f"{unit}. {layer.note}")
+        map_code = map_codes.get(highlight)
+        st.plotly_chart(
+            draw_industry_map(data, shapes, layer.groups, map_code)
+            if layer.groups
+            else draw_map(data, shapes, measure, map_code),
+            key=f"{prefix}_map",
+            alt=f"Map of {layer.title}" + (f", with {highlight} highlighted" if highlight else ""),
+        )
+
+    with ranking_column:
+        # each choice, and whether it shows the highest values
+        if "change" in measure.name:
+            ends = {"Biggest falls": False, "Biggest rises": True}
+        elif "growth" in measure.name:
+            ends = {"Fastest": True, "Slowest": False}
+        else:
+            ends = {"10 highest": True, "10 lowest": False}
+        default = next(name for name, value in ends.items() if value == highest)
+        # flood figures cover whole provinces, so cities have none of their own to rank
+        kinds = ["Provinces"] if "flood" in measure.name.lower() else ["All", "Cities", "Provinces"]
+        with st.container(horizontal=True):
+            end = st.segmented_control(
+                "Ranking", list(ends), default=default, required=True, key=f"{prefix}_ranking_{'_'.join(ends)}"
+            )
+            kind = st.segmented_control(
+                "Places", kinds, default=kinds[0], required=True, key=f"{prefix}_kind_{len(kinds)}"
+            )
+        chosen = (
+            places if kind == "All" else places[places["kind"] == {"Cities": "city", "Provinces": "province"}[kind]]
+        )
+        ranked = data[data["place"].isin(chosen["place"])]
+
+        st.selectbox(
+            "Highlight a place",
+            sorted(map_codes.index),
+            index=None,
+            placeholder="Click a bar or type",
+            key=highlight_key,
+        )
+        # a new key clears the old click, so the same bar can be clicked again
+        chart = f"{prefix}_ranking_{highlight}"
+        st.plotly_chart(
+            draw_ranking(ranked, measure, highest=ends[end], highlight=highlight),
+            key=chart,
+            config=NO_TOOLBAR,
+            on_select=lambda: highlight_clicked_bar(chart, highlight_key),
+            selection_mode="points",
+            alt=f"{end}: places ranked by {layer.title}",
+        )
+        if highlight:
+            st.markdown(describe_place(layer, ranked, highlight, ends[end]))
+    return highlight
+
+
+def latest_and_change(measures: pd.DataFrame, place: str, key: str) -> tuple[str, str | None, str]:
+    """A place's latest value, its change from the figure before, and the years compared."""
+    measure = MEASURES[key]
+    values = measures[(measures["place"] == place) & (measures["measure"] == key)].set_index("year")["value"]
+    values = values.sort_index().dropna()
+    if values.empty:
+        return "No data", None, ""
+    if key == "total_gdp":
+        values = values / 1e9
+    year, value = int(values.index[-1]), values.iloc[-1]
+    if len(values) < 2:
+        return PROFILE_FORMATS[key].format(value), None, str(year)
+
+    before, previous = int(values.index[-2]), values.iloc[-2]
+    if measure.boundary_break and place in BOUNDARY_CHANGES and before < measure.boundary_break <= year:
+        change = None
+    elif measure.change == "points":
+        change = f"{value - previous:+.1f} points"
+    else:
+        change = f"{(value / previous - 1) * 100:+.1f}%"
+    return PROFILE_FORMATS[key].format(value), change, f"{year} vs {before}"
+
+
+def pick_colors(places: list[str]) -> dict[str, str]:
+    """Give each place a color it keeps when others are added or removed."""
+    colors = {p: c for p, c in st.session_state.get("colors", {}).items() if p in places}
+    free = [c for c in PLACE_COLORS if c not in colors.values()]
+    for place in places:
+        if place not in colors:
+            colors[place] = free.pop(0)
+    st.session_state["colors"] = colors
+    return {place: colors[place] for place in places}
+
+
+def show_profile(place: str, tables: dict, key: str, prefix: str) -> None:
+    """Everything about one place: figures with ranks, industries, and a comparison over time."""
+    measures, industries, places = tables["measures"], tables["industries"], tables["places"]
+    st.header(place, divider="gray")
+
+    with st.container(horizontal=True):
+        for name in PROFILE_FORMATS:
+            measure = MEASURES[name]
+            value, change, years = latest_and_change(measures, place, name)
+            with st.container(border=True, height="stretch"):
+                st.metric(
+                    measure.name,
+                    value,
+                    change,
+                    delta_color="inverse" if measure.lower_is_better else "off" if name == "density" else "normal",
+                    delta_description=years or None,
+                    help=LAYER_HELP[name],
+                )
+                st.caption(rank_place(measures, places, place, name))
+
+    flood = tables["flood_risk"].set_index("place")["value"]
+    if place in flood.index:
+        st.caption(f"Flood risk: {flood[place]:.0f}% of people in the surrounding province live in flood-prone areas.")
+
+    shares_column, compare_column = st.columns(2)
+    with shares_column:
+        last = int(industries["year"].max())
+        current = industries[(industries["year"] == last) & industries["place"].isin([place, "Philippines"])]
+        here = current[current["place"] == place].dropna(subset="share").sort_values("share", ascending=False)
+        order = here["industry"].tolist()
+        st.markdown(f"**What {place} produces, {last}**")
+        st.plotly_chart(
+            draw_industry_shares(current[current["industry"].isin(order)], place, order),
+            key=f"{prefix}_industry_shares",
+            config=NO_TOOLBAR,
+            alt=f"Each industry's share of GDP in {place}; {order[0]} is the biggest",
+        )
+        if len(order) < current["industry"].nunique():
+            st.caption("PSA hides agriculture and mining for Metro Manila.")
+
+    with compare_column:
+        compare_key = key if key in PROFILE_FORMATS else "gdp_per_person"
+        measure = MEASURES[compare_key]
+        st.markdown(f"**{measure.name} over time**")
+        others = st.multiselect(
+            "Compare with",
+            sorted(set(places["place"]) - {place}),
+            max_selections=len(PLACE_COLORS) - 1,
+            placeholder="Up to 3 places",
+            key=f"{prefix}_compare",
+        )
+        chosen = [place, *others]
+        colors = pick_colors(chosen)
+        data = measures[(measures["measure"] == compare_key) & measures["place"].isin(chosen)].sort_values("year")
+        if compare_key == "total_gdp":
+            data = data.assign(value=data["value"] / 1e9)
+        st.plotly_chart(
+            draw_trend(data, measure, colors),
+            key=f"{prefix}_trend",
+            config=NO_TOOLBAR,
+            alt=f"{measure.name} over time in {', '.join(chosen)}",
+        )
+        with st.expander("Change from the previous figure"):
+            st.plotly_chart(
+                draw_change(data, measure, colors),
+                key=f"{prefix}_change",
+                config=NO_TOOLBAR,
+                alt=f"Changes in {measure.name} in {', '.join(chosen)}",
+            )

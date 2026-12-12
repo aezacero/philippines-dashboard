@@ -3,12 +3,12 @@
 An interactive map of the Philippines' 117 provinces and large cities, showing which places beyond Manila and Cebu are growing, getting less poor, or falling behind.
 
 ## What it shows
-- **Four headline findings**, computed from the data, each with a button that shows it on the map: Metro Manila's share of GDP, the fastest-growing economy since 2019, the biggest clear fall in poverty, and where the poorest 40% of families gained faster than the average.
+- **Findings:** cards for bright spots (Metro Manila's share of GDP, the fastest-growing economy, the biggest drop in poverty) and for places lagging behind (the slowest economy, the poorest place, rising poverty, shrinking population). Each card opens its map.
 - **Map layers**, by year or as growth between two years:
   - Economy: GDP per person and total GDP, after inflation
   - People: poverty rate (to 2025), income of the poorest 40% of families, middle-income families, crowding
   - Why: each place's biggest industry, and flood risk
-- **A ranking** of the highest and lowest places, and a **profile** for any place: its latest figures, its industries next to the national mix, and a chart over time compared with up to three other places.
+- **A ranking** of the highest and lowest places, and a **breakdown** for any place: its latest figures and where it ranks among cities or provinces, its industries next to the national mix, and a chart over time compared with up to three other places.
 
 ## Questions behind it
 1. **What** is booming? Economic boom (GDP and population growth) and inclusive improvement (falling poverty, rising income for the poorest 40%).
@@ -46,8 +46,10 @@ uv run streamlit run app.py
 ## Project layout
 | Path | What it does |
 |---|---|
-| `app.py` | The Streamlit page: layout and widgets |
-| `src/tables.py` | Turns the cleaned tables into map data and the headline findings |
+| `app.py` | Page navigation |
+| `app_pages/` | One file per page: Findings, Map, So what, About, Sources |
+| `src/ui.py` | The map, ranking and place breakdown shared by the pages |
+| `src/tables.py` | Turns the cleaned tables into map data, findings and ranks |
 | `src/charts.py` | Maps and charts, and how each measure is named, colored and formatted |
 | `notebooks/01_clean.ipynb` | Loads, checks and cleans the raw files |
 | `notebooks/02_eda.ipynb` | Exploratory questions and answers |
