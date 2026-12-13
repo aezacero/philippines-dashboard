@@ -11,19 +11,19 @@ st.title("Why this matters")
 
 st.markdown(
     """
-This started as curiosity with a business mindset. Metro Manila is the center of business in the Philippines, and
-the numbers show it. But I wanted to know which places beyond it are getting better, which could be worth investing
-in, and which are struggling.
+This started as curiosity with a business mindset: Metro Manila is clearly the center of business in the
+Philippines, but I wanted to know which places beyond it are getting better, which could be worth investing in, and
+which are struggling.
 
-I hope this teaches you something new, whether you're Filipino or not! It's a small look at where the Philippines stands
-today and how it has changed since 2018.
+It's a small look at where the Philippines stands today and how it has changed since 2018, and I hope it teaches you
+something new, whether you're Filipino or not!
 """
 )
 
 st.subheader("Which places are getting better?")
 st.markdown(
     """
-**So far:** Iligan, Guimaras and Puerto Princesa grew fastest after inflation since 2019. Basilan, Sulu and
+**So far:** Iligan, Guimaras and Puerto Princesa grew fastest after inflation since 2019, while Basilan, Sulu and
 Zamboanga Sibugay had the biggest drops in poverty since 2021.
 
 *To dig into: what's driving them?*
@@ -36,15 +36,15 @@ with st.container(horizontal=True):
 st.subheader("Which cities could be worth investing in?")
 st.markdown(
     """
-*To dig into: which signals matter? For example growth, size, crowding and the main industry.*
+*To dig into: which signals matter, such as growth, size, crowding or the main industry?*
 """
 )
-st.page_link("app_pages/overview.py", label="Explore the map", icon=":material/map:")
+st.page_link("app_pages/explore.py", label="Explore the map", icon=":material/map:")
 
 st.subheader("Which places are struggling since the pandemic?")
 st.markdown(
     """
-**So far:** Palawan's economy shrank, and Aurora and Biliran grew the slowest. Poverty rose in 7 places.
+**So far:** Palawan's economy shrank, Aurora and Biliran grew the slowest, and poverty rose in 7 places.
 In Palawan, mining was the biggest industry in 2019 (26% of GDP) and has shrunk 11% a year since.
 
 *To dig into: what's behind Aurora and Biliran, and are the poverty rises real or survey noise?*

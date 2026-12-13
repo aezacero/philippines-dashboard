@@ -1,5 +1,6 @@
 """The map, ranking and place profile, shared by the Findings and Map pages."""
 
+import base64
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -19,12 +20,14 @@ from src.charts import (
     draw_industry_map,
     draw_industry_shares,
     draw_map,
+    draw_picker,
     draw_ranking,
     draw_trend,
     find_bar_cap,
     find_biggest_industries,
     growth_measure,
 )
+from src.overview_map import Outline, build_outline, draw_locator, draw_silhouette
 from src.tables import (
     GROWTH_START,
     METRO_MANILA,
@@ -33,6 +36,8 @@ from src.tables import (
     build_industries,
     build_measures,
     find_bright_spots,
+    find_more_bright_spots,
+    find_more_trouble_spots,
     find_trouble_spots,
     rank_place,
     yearly_growth,
@@ -58,7 +63,7 @@ LAYER_HELP = {
     "total_gdp": "The size of the economy, after inflation.",
     "poverty_rate": "Share of people below the official poverty line.",
     "poorest_40_income": "Average yearly income of the poorest 40% of families, before inflation.",
-    "middle_income": "Income of the middle 20% of families, close to the median. Before inflation.",
+    "middle_income": "Income of the middle 20% of families, close to the median, before inflation.",
     "density": "People per square km.",
     "industry": "Each place's biggest industry.",
     "flood_risk": "Share of people living where a 1-in-100-year flood goes above 30 cm.",
@@ -103,19 +108,57 @@ def check_data() -> None:
 def read_tables(modified: tuple[float, ...]) -> dict:
     places = pd.read_csv(INTERIM / "places.csv")
     measures = build_measures(INTERIM, places)
+    flood_risk = build_flood_risk(INTERIM, places)
     return {
         "places": places,
         "measures": measures,
         "industries": build_industries(INTERIM, places),
-        "flood_risk": build_flood_risk(INTERIM, places),
-        "bright": find_bright_spots(measures),
-        "trouble": find_trouble_spots(measures),
+        "flood_risk": flood_risk,
+        "bright": find_bright_spots(measures) + find_more_bright_spots(measures),
+        "trouble": find_trouble_spots(measures) + find_more_trouble_spots(measures, flood_risk),
     }
 
 
 @st.cache_data
 def read_shapes(modified: float) -> dict:
     return json.loads(SHAPES.read_text())
+
+
+@st.cache_data
+def read_outline(modified: float) -> Outline:
+    return build_outline(read_shapes(modified))
+
+
+def load_outline() -> Outline:
+    """The country drawn as SVG paths for the Overview, rebuilt only when the shapes file changes."""
+    return read_outline(SHAPES.stat().st_mtime)
+
+
+def clicked_place(chart: str) -> str | None:
+    """The place clicked on a pick-on-map chart, if any."""
+    points = st.session_state[chart].selection.points
+    if not points:
+        return None
+    point = points[0]
+    if point.get("customdata"):
+        return point["customdata"][0]
+    # a filled map always reports the clicked shape's map code
+    places = load_tables()["places"]
+    return places.set_index("map_code")["place"].get(point.get("location"))
+
+
+def pick_on_map(places: pd.DataFrame, chosen: list[str], key: str, on_pick) -> None:
+    """A map to pick places from, hidden in an expander until it is needed."""
+    with st.expander("Pick on the map", icon=":material/touch_app:"):
+        st.caption("Click a place to pick it.")
+        st.plotly_chart(
+            draw_picker(places, load_shapes(), chosen),
+            key=key,
+            config=NO_TOOLBAR,
+            on_select=on_pick,
+            selection_mode="points",
+            alt="Map of every province and city to pick from",
+        )
 
 
 def load_tables() -> dict:
@@ -163,7 +206,7 @@ def build_layer(tables: dict, key: str, view: str, start: int, end: int, group: 
     measure = MEASURES[key]
     rows = layer_rows(tables, key, view)
     if key == "flood_risk":
-        return Layer(rows, measure, measure.name, "Cities show the figure for the province around them.")
+        return Layer(rows, measure, measure.name, "with cities showing the figure for the province around them")
 
     if view == "growth":
         if group:
@@ -172,13 +215,14 @@ def build_layer(tables: dict, key: str, view: str, start: int, end: int, group: 
             rows = rows.groupby(["place", "map_code", "year"])["constant"].sum(min_count=1)
             rows = rows.rename("value").reset_index()
         data = calculate_growth(rows, start, end, measure)
-        note = ""
-        if measure.boundary_break and start < measure.boundary_break <= end:
-            note = "Makati and Taguig are blank: their boundaries changed in between."
+        # clauses that finish the sentence under the map title
+        clauses = []
         if "before inflation" in measure.unit:
-            note += " Before inflation."
+            clauses.append("before inflation")
+        if measure.boundary_break and start < measure.boundary_break <= end:
+            clauses.append("with Makati and Taguig left blank because their boundaries changed in between")
         measure = growth_measure(measure, group or measure.name, data["value"])
-        return Layer(data, measure, f"{measure.name}, {start}–{end}", note.strip())
+        return Layer(data, measure, f"{measure.name}, {start}–{end}", ", ".join(clauses))
 
     data = rows[rows["year"] == end]
     if key != "industry":
@@ -189,7 +233,7 @@ def build_layer(tables: dict, key: str, view: str, start: int, end: int, group: 
     groups = [group for group in INDUSTRY_GROUPS if group in leading]
     data = find_biggest_industries(data)
     counts = data["group"].value_counts()
-    note = f"{counts.index[0]} leads in {counts.iloc[0]} of {len(data)} places."
+    note = f"with {counts.index[0]} leading in {counts.iloc[0]} of {len(data)} places"
     return Layer(data, measure, f"Biggest industry, {end}", note, groups)
 
 
@@ -227,9 +271,9 @@ def show_map(
     map_column, ranking_column = st.columns([3, 2])
     with map_column:
         st.subheader(layer.title)
-        unit = "Colored by type of industry" if layer.groups else measure.unit[0].upper() + measure.unit[1:]
+        unit = "Colored by type of industry" if layer.groups else f"In {measure.unit}"
         with st.container(horizontal=True, vertical_alignment="center"):
-            st.caption(f"{unit}. {layer.note}")
+            st.caption(f"{unit}, {layer.note}." if layer.note else f"{unit}.")
             # Metro Manila's cities are a few pixels wide at country scale
             metro_manila = st.toggle("Zoom to Metro Manila", key=f"{prefix}_metro_manila", width="content")
         map_code = map_codes.get(highlight)
@@ -286,8 +330,8 @@ def show_map(
             st.caption(f"{top['place'].iloc[0]}'s bar is cut short so the others can be compared.")
         if measure.name == "GDP per person":
             st.caption(
-                "GDP per person counts output where it's produced. Business districts like Makati look very high "
-                "because many of their workers live elsewhere."
+                "Business districts like Makati look very high because GDP per person counts output where it's "
+                "produced, and many of their workers live elsewhere."
             )
         if highlight:
             st.markdown(f"{describe_place(layer, ranked, highlight, ends[end])} [See full breakdown ↓](#breakdown)")
@@ -312,11 +356,16 @@ def latest_and_change(measures: pd.DataFrame, place: str, key: str) -> tuple[str
         if key == "density"
         else value
     )
+    if value == 0 and measure.zero_text:
+        shown = PROFILE_FORMATS[key].replace("{:.1f}", measure.zero_text)
     if len(values) < 2:
         return shown, None, str(year)
 
     before, previous = int(values.index[-2]), values.iloc[-2]
     if measure.boundary_break and place in BOUNDARY_CHANGES and before < measure.boundary_break <= year:
+        change = None
+    elif value == previous == 0 and measure.zero_text:
+        # both are only "under 0.05%", so the change is unknown
         change = None
     elif measure.change == "points":
         change = f"{value - previous:+.1f} points"
@@ -424,13 +473,52 @@ def build_comparison(tables: dict, chosen: list[str]) -> pd.DataFrame:
     return pd.DataFrame(rows).T
 
 
+def hero_style(place: str, places: pd.DataFrame, key: str) -> None:
+    """Put the place's silhouette behind the keyed header container, large and faint."""
+    code = places.set_index("place").loc[place, "map_code"]
+    picture = base64.b64encode(draw_silhouette(load_outline(), code, PLACE_COLORS[0]).encode()).decode()
+    st.html(
+        f"""<style>
+        .st-key-{key} {{
+            background-image: url("data:image/svg+xml;base64,{picture}");
+            background-repeat: no-repeat;
+            background-position: right 8% center;
+            background-size: auto 92%;
+        }}
+        /* on a phone the figures stack and the box grows tall, so the shape is sized by width instead,
+           left of the small country map, and the figures get smaller so two fit side by side */
+        @media (max-width: 760px) {{
+            .st-key-{key} {{
+                background-position: 58% top;
+                background-size: 42% auto;
+            }}
+            .st-key-{key} [data-testid="stMetricValue"] {{
+                font-size: 1.35rem;
+            }}
+        }}
+        </style>"""
+    )
+
+
 def show_profile(place: str, tables: dict, key: str, prefix: str) -> None:
     """Everything about one place: figures with ranks, industries, and a comparison over time."""
     measures, industries, places = tables["measures"], tables["industries"], tables["places"]
-    st.header(place, divider="gray", anchor="breakdown")
-    st.caption(f"{describe_kind(places, place)} in {places.set_index('place').loc[place, 'region']}")
-
-    with st.container(horizontal=True):
+    code = places.set_index("place").loc[place, "map_code"]
+    hero = st.container(key=f"{prefix}_hero")
+    hero_style(place, places, f"{prefix}_hero")
+    with hero:
+        with st.container(horizontal=True, vertical_alignment="top"):
+            with st.container():
+                st.header(place, anchor="breakdown")
+                st.caption(f"{describe_kind(places, place)} in {places.set_index('place').loc[place, 'region']}")
+            st.image(
+                draw_locator(load_outline(), code, PLACE_COLORS[0]),
+                width=90,
+                alt=f"Where {place} is in the Philippines",
+            )
+        st.space("small")
+        metrics_row = st.container(horizontal=True)
+    with metrics_row:
         for name in PROFILE_FORMATS:
             measure = MEASURES[name]
             value, change, years = latest_and_change(measures, place, name)
@@ -444,6 +532,10 @@ def show_profile(place: str, tables: dict, key: str, prefix: str) -> None:
                     help=LAYER_HELP[name],
                 )
                 st.caption(rank_place(measures, places, place, name))
+
+    st.caption(
+        ":material/construction: Incomes are shown before inflation until the figures after inflation are ready."
+    )
 
     flood = tables["flood_risk"].set_index("place")["value"]
     if place in flood.index:
@@ -472,6 +564,11 @@ def show_profile(place: str, tables: dict, key: str, prefix: str) -> None:
         )
         if len(order) < current["industry"].nunique():
             st.caption("PSA hides agriculture and mining for Metro Manila.")
+        st.info(
+            "A breakdown of which industries drove this place's growth, and which held it back, is coming soon.",
+            title="What drove growth",
+            icon=":material/construction:",
+        )
 
     with compare_column:
         compare_key = key if key in PROFILE_FORMATS else "gdp_per_person"
@@ -529,8 +626,8 @@ def timeframe_key(layer: str) -> str:
 
 
 def link_to_card(label: str, mode_name: str, headline: Headline) -> None:
-    """A button that opens the Overview page with this card shown on the map."""
+    """A button that opens the Explore page with this card shown on the map."""
     if st.button(label, icon=":material/map:", key=f"link_{headline.label}"):
         st.session_state["mode"] = mode_name
         show_card_on_map(headline)
-        st.switch_page("app_pages/overview.py")
+        st.switch_page("app_pages/explore.py")

@@ -1,60 +1,29 @@
 import streamlit as st
 
-from src.charts import INDUSTRY_GROUPS, MEASURES
-from src.tables import Headline
-from src.ui import (
-    LAYER_HELP,
-    LAYERS,
-    build_layer,
-    layer_years,
-    load_shapes,
-    load_tables,
-    pick_year,
-    show_card_on_map,
-    show_map,
-    show_profile,
-    timeframe_key,
-)
+from src.overview_map import draw_overview, draw_overview_narrow
+from src.tour import draw_explore, draw_modes, draw_places, draw_welcome
+from src.ui import load_outline, load_tables, show_card_on_map
 
-# each mode's findings, color and icon; blue and orange stay apart for colorblind readers
+# each mode's findings, the color of its cards and lines, and its icon; blue and coral stay apart for colorblind readers
 MODES = {
-    "Bright spots": ("bright", "blue", ":material/trending_up:"),
-    "Trouble spots": ("trouble", "orange", ":material/warning:"),
+    "Bright spots": ("bright", "#2f6fe0", ":material/trending_up:"),
+    "Trouble spots": ("trouble", "#d9482f", ":material/warning:"),
 }
 
 
-# one page of the tutorial each: a title and its text
+# one page of the tutorial each: a title, a short line, and a drawing with arrows
 TUTORIAL = [
     (
         "Welcome",
-        (
-            "See which parts of the Philippines are growing and which are falling behind, beyond Manila and Cebu.\n\n"
-            "This takes four short steps. You can skip it and open it again with **Take the tour**."
-        ),
+        "These four quick steps show you where the Philippines is growing and where it is falling behind.",
+        draw_welcome,
     ),
+    ("Pick a story", "Switch between Bright spots and Trouble spots, and open any card on the full map.", draw_modes),
+    ("Explore the map", "Choose what to show and which years, then click a bar to see a place.", draw_explore),
     (
-        "Start with a card",
-        (
-            "Switch between **Bright spots** (blue) and **Trouble spots** (orange).\n\n"
-            "Click **Show on map** on a card to see that finding on the map."
-        ),
-    ),
-    (
-        "Change the map",
-        (
-            "Above the map:\n"
-            "- **Layer:** GDP, poverty, income, crowding, industry or flood risk\n"
-            "- **View:** a single year, or growth between two years\n"
-            "- **Years:** drag the slider"
-        ),
-    ),
-    (
-        "Explore a place",
-        (
-            "Click a bar in the ranking, or type a place under **Highlight a place**.\n\n"
-            "You'll see its figures, where it ranks among cities or provinces, and what it produces. "
-            "Add up to 3 places to compare."
-        ),
+        "Dig into places",
+        "**Places** shows everything about one province or city, and **Compare** puts up to 3 side by side.",
+        draw_places,
     ),
 ]
 
@@ -66,12 +35,13 @@ def change_step(step: int) -> None:
 @st.dialog("How to use this map", width="medium")
 def show_tutorial() -> None:
     step = st.session_state.get("tutorial_step", 0)
-    title, text = TUTORIAL[step]
+    title, text, draw = TUTORIAL[step]
     st.progress((step + 1) / len(TUTORIAL), text=f"Step {step + 1} of {len(TUTORIAL)}")
     # the same height on every step, so the buttons below never move
-    with st.container(height=190, border=False):
+    with st.container(height=380, border=False):
         st.subheader(title)
         st.markdown(text)
+        st.image(draw(), width="stretch", alt=f"Drawing of the app for the step: {title}")
 
     last = step == len(TUTORIAL) - 1
     with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
@@ -86,23 +56,6 @@ def show_tutorial() -> None:
                 st.button("Next", type="primary", on_click=change_step, args=(step + 1,), key="tutorial_next")
         if not last and st.button("Skip", type="tertiary", key="tutorial_skip"):
             st.rerun()
-
-
-def reset_ranking() -> None:
-    st.session_state["ranking_highest"] = True
-
-
-def card_is_shown(headline: Headline) -> bool:
-    """Whether the map's controls currently match this card."""
-    state = st.session_state
-    layer = headline.layer
-    if state.get("layer") != layer or state.get(f"view_{layer}") != headline.view:
-        return False
-    if headline.view == "growth":
-        # a slider a card has just reset isn't drawn yet, so it still has the card's years
-        years = state.get(timeframe_key(layer), state.get(f"timeframe_default_{layer}", ()))
-        return tuple(years) == (headline.start, headline.end)
-    return state.get(f"slider_{layer}") == headline.end
 
 
 tables = load_tables()
@@ -124,71 +77,42 @@ mode_name = st.segmented_control(
     key="mode",
 )
 mode, color, icon = MODES[mode_name]
+cards = tables[mode]
 
-with st.container(horizontal=True):
-    for number, headline in enumerate(tables[mode]):
-        shown = card_is_shown(headline)
-        with st.container(border=True, height="stretch"):
-            st.badge(headline.label, icon=icon, color=color)
-            st.markdown(f"#### :{color}[{headline.value}]")
-            st.caption(headline.detail)
-            st.button(
-                "On the map" if shown else "Show on map",
-                key=f"card_{mode}_{number}",
-                icon=":material/check:" if shown else ":material/map:",
-                disabled=shown,
-                on_click=show_card_on_map,
-                args=(headline,),
-            )
-
-st.space("small")
-
-# all the map's controls in one row; the cards above set them too
-with st.container(horizontal=True, vertical_alignment="bottom"):
-    key = st.selectbox(
-        "Layer",
-        LAYERS,
-        format_func=lambda k: MEASURES[k].name,
-        help=LAYER_HELP[st.session_state.get("layer", LAYERS[0])],
-        on_change=reset_ranking,
-        key="layer",
-        width=240,
+codes = tables["places"].set_index("place")["map_code"].to_dict()
+outline = load_outline()
+# both versions are sent; the style below shows the wide one on computers and the narrow one on phones
+with st.container(key="overview_wide"):
+    st.image(
+        draw_overview(cards, outline, codes, color),
+        width="stretch",
+        alt=f"Map of the Philippines with {len(cards)} {mode_name.lower()} cards, each linked to its place by a line",
     )
-    view, group = "level", None
-    # flood risk has one figure per place and no years, so it has no other view
-    if key != "flood_risk":
-        names = {
-            "level": "Biggest industry" if key == "industry" else "By year",
-            "growth": "Change" if MEASURES[key].change == "points" else "Growth",
-        }
-        # set through session state rather than default=, because the cards set it too
-        st.session_state.setdefault(f"view_{key}", "level")
-        view = st.segmented_control("View", list(names), format_func=names.get, required=True, key=f"view_{key}")
-        if key == "industry" and view == "growth":
-            group = st.selectbox("Industry group", list(INDUSTRY_GROUPS), key="industry_group", width=240)
-
-    years = layer_years(tables, key, view)
-    start = end = None
-    if view == "growth":
-        default = st.session_state.get(f"timeframe_default_{key}", (years[0], years[-1]))
-        start, end = st.select_slider("Years", years, value=default, key=timeframe_key(key), width=320)
-    elif years:
-        start = end = pick_year(years, key)
-
-if view == "growth" and start == end:
-    st.info("Pick two different years to see growth.")
-    st.stop()
-
-layer = build_layer(tables, key, view, start, end, group)
-place = show_map(
-    layer,
-    tables,
-    load_shapes(),
-    prefix="map",
-    highlight_key="map_highlight",
-    highest=st.session_state.get("ranking_highest", True),
+with st.container(key="overview_narrow"):
+    st.image(
+        draw_overview_narrow(cards, outline, codes, color),
+        width="stretch",
+        alt=f"Map of the Philippines with numbered markers, and {len(cards)} {mode_name.lower()} cards below it",
+    )
+st.html(
+    """<style>
+    .st-key-overview_narrow { display: none; }
+    @media (max-width: 760px) {
+        .st-key-overview_wide { display: none; }
+        .st-key-overview_narrow { display: block; }
+    }
+    </style>"""
 )
-if place:
-    show_profile(place, tables, key, prefix="map")
-else:
-    st.caption("Click a bar or pick a place to see its breakdown.")
+st.caption("Dashed cards are still being worked on: an all-round score and which industries drive growth.")
+
+# the picture can't be clicked, so each finished card gets a button that opens it on the Explore map
+ready = [card for card in cards if not card.note]
+picked = st.pills(
+    "See a card on the map",
+    range(len(ready)),
+    format_func=lambda i: ready[i].label,
+    key=f"open_{mode}",
+)
+if picked is not None:
+    show_card_on_map(ready[picked])
+    st.switch_page("app_pages/explore.py")

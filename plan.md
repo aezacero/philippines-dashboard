@@ -108,23 +108,30 @@ Overview as an executive summary, depth on demand. Each phase leaves the live ap
 
 ### Phase 2: Structure (pages and navigation)
 - [x] Places page: pick a place from a list filtered by region (regions in Region I, II, III… order)
-- [ ] Pick a place by clicking the map (check that map clicks work)
+- [x] Pick a place by clicking the map: a "Pick on the map" drop-down on Places and Compare; click the place itself (clicks not yet checked in a real browser)
 - [x] Breakdown: figures with ranks, region, flood risk, industries, trends
-- [ ] Add what drove growth, once the shift-share is done
+- [ ] Add what drove growth, once the shift-share is done (a "Coming soon" note holds its place in the breakdown)
 - [x] Compare 2–3 places in a table: aspects as rows, places as columns, best of each row in green (poverty only when the gap is bigger than the margin of error)
 - [x] The chosen place carries over between Places, Compare and back
-- [ ] Explore page: the current map with all its controls
+- [x] Explore page: the current map with all its controls; cards and links from other pages open it
 
 ### Phase 3: Story (Overview as an executive summary)
-- [ ] Clean map with 8 cards: Manila's size, total economy, fastest-growing economy, best overall performer, biggest drop in poverty, poorest families catching up, fastest-growing industry, one place to watch
-- [ ] Each card opens its place or insight on the Places page
+- [x] Fixed map in the center drawn as a picture, with cards on both sides and lines from each card to its place; Bright spots and Trouble spots each have their own set of cards
+- [ ] The 8 cards on each side
+  - [x] Bright: Manila's share, total economy, fastest-growing economy, richest beyond Manila, biggest drop in poverty, poorest families catching up
+  - [x] Trouble: slowest economy, poorest place, poverty went up, poorest families fell behind, losing people, lowest output per person, most exposed to floods
+  - [ ] **(You)** Best and weakest all-round performer, from the score (gray "Coming soon" cards for now)
+  - [ ] **(You)** Fastest-growing industry, from the shift-share (gray "Coming soon" card for now)
+- [x] Each finished card opens its finding on the Explore map, with its place's breakdown below (buttons under the picture, since the picture itself can't be clicked)
 
 ### Phase 4: Polish (look and feel)
 - [x] Restyle as **tropical modern**: clean but distinctive, not a generic dashboard. A characterful grotesque font, a sun mark, solid color blocks from the flag used with restraint, matching map colors
 - [x] Light and dark versions (Streamlit's `[theme.light]` and `[theme.dark]`), switched from the app's settings menu; pick a softer background than pure white for light; for dark, a near-black blue (`#060a14`), darker than the old `#0b1220`
-- [ ] Color-block cards (needs a little CSS on keyed containers; Streamlit has no card background option)
-- [ ] Place outline as a faint background on the Places page
-- [ ] Photos for a few top places from Wikimedia Commons, credited
+- [x] Color-block cards: drawn inside the Overview picture (blue for bright, coral for trouble, white text), so no CSS is needed
+- [x] Place header: the place's silhouette, large and faint, behind its name and figures, with a small country map marking where it is (on Places and Explore)
+- [x] Phone layout: on narrow screens the Overview shows the map with numbered markers and the cards stacked below (a small CSS rule picks the version)
+- [x] Tour with drawings of the app and arrows instead of paragraphs of text
+- [ ] Photos from Wikipedia for each place, credited with author and licence (draft lookup in `src/fetch_photos.py`, not in the app yet)
 
 **Done when:** a first-time visitor gets the story from the Overview alone, and can open any place and compare it with others in two clicks.
 
@@ -136,7 +143,7 @@ Overview as an executive summary, depth on demand. Each phase leaves the live ap
 | CP3 | The four views | 🟡 in progress: booming formula next | `main` | click-through script, not in repo |
 | CP4 | Explore and compare | 🟡 in progress: compare and breakdown done | `main` | click-through script, not in repo |
 | CP5 | 30-second test and sharing | 🟡 in progress: online, not yet tested on people | `main` | – |
-| CP6 | Redesign: foundations to polish | 🟡 in progress: regions, Places and Compare done; income after inflation and score are yours | `main` | click-through scripts, not in repo |
+| CP6 | Redesign: foundations to polish | 🟡 in progress: all design done; income after inflation, shift-share and score are yours | `main` | click-through scripts, not in repo |
 
 ## Risks
 | Risk | Early sign | Fallback |

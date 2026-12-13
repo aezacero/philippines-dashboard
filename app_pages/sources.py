@@ -22,10 +22,10 @@ st.subheader("How to read it")
 st.markdown(
     """
 - Big cities are counted separately from their province.
-- GDP is adjusted for inflation, using 2018 prices. Family income is in pesos of each year, not adjusted for inflation.
+- GDP is adjusted for inflation using 2018 prices, while family income is in pesos of each year.
 - GDP per person is what a place produces per person, not what people earn.
-- Growth is the average yearly change. Poverty shows the change in percentage points.
-- Poorest 40% = the 4 lowest tenths of families in each place. Middle = the 5th and 6th tenths.
+- Growth is the average yearly change, except for poverty, which shows the change in percentage points.
+- The poorest 40% are the 4 lowest tenths of families in each place, and middle families are the 5th and 6th.
 - A drop in poverty only counts as clear if it's bigger than PSA's margin of error.
 """
 )
@@ -34,13 +34,17 @@ st.subheader("Data issues")
 st.markdown(
     """
 - Makati and Taguig swapped 10 neighborhoods, so their growth is blank across 2020 (GDP) and 2025 (income).
-- No poverty or income figures for the two Maguindanaos before 2023. They were one province until 2022.
-- Basilan and Sulu's poverty fell by about 37 points from 2021 to 2025. That's what PSA reports, but it's an unusually
+- PSA writes "*" when fewer than 0.05% of people are poor, usually because its survey found no poor families there,
+  so the app shows "<0.05%" (very low, but not proven to be zero) for San Juan, Pateros, Ilocos Norte, Nueva Ecija,
+  Aklan and Zamboanga Sibugay in 2025.
+- PSA's 2018 poverty rates come rounded to whole numbers, so small changes from 2018 are rough.
+- The two Maguindanaos have no poverty or income figures before 2023, because they were one province until 2022.
+- Basilan and Sulu's poverty fell by about 37 points from 2021 to 2025, which is what PSA reports but an unusually
   big drop for four years.
 - No Cotabato City: PSA doesn't give it its own GDP.
 - Crowding may be off in a few places, like Rizal, where PSA's land area doesn't match the map.
 - PSA hides agriculture and mining for Metro Manila.
-- Flood risk is by province, so cities show their province's figure. No figure for Basilan, Sulu, Tawi-Tawi or
-  Isabela City.
+- Flood risk is by province, so cities show their province's figure, and there is none for Basilan, Sulu,
+  Tawi-Tawi or Isabela City.
 """
 )

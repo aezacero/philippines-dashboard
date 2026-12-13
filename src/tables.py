@@ -76,6 +76,10 @@ class Headline:
     # which end of the ranking to show next to the map
     highest: bool = True
     place: str | None = None
+    # a group of places to point at instead of one place, by the start of their map codes
+    area: str | None = None
+    # shown instead of a value while the analysis behind the card is still being written
+    note: str | None = None
 
 
 def pivot_measures(measures: pd.DataFrame) -> dict[str, pd.DataFrame]:
@@ -133,6 +137,7 @@ def find_bright_spots(measures: pd.DataFrame) -> list[Headline]:
             view="level",
             start=last_gdp,
             end=last_gdp,
+            area=METRO_MANILA,
         ),
         Headline(
             label="Fastest-growing economy",
@@ -147,8 +152,8 @@ def find_bright_spots(measures: pd.DataFrame) -> list[Headline]:
         Headline(
             label="Biggest drop in poverty",
             value=falls.index[0],
-            detail=f"Poverty down {-falls.iloc[0]:.0f} points since 2021. "
-            f"{len(falls)} places fell by more than the margin of error",
+            detail=f"Poverty down {-falls.iloc[0]:.0f} points since 2021, one of {len(falls)} places "
+            f"where the fall is beyond the margin of error",
             layer="poverty_rate",
             view="growth",
             start=2021,
@@ -159,11 +164,13 @@ def find_bright_spots(measures: pd.DataFrame) -> list[Headline]:
         Headline(
             label="Poorest families caught up",
             value=f"{(gap > 0).sum()} of {len(gap)} places",
-            detail=f"where the poorest 40%'s income grew faster than average, 2021–{last_income}",
+            detail=f"where the poorest 40%'s income grew faster than average from 2021 to {last_income}, "
+            f"most of all in {gap.idxmax()}",
             layer="poorest_40_income",
             view="growth",
             start=2021,
             end=last_income,
+            place=gap.idxmax(),
         ),
     ]
 
@@ -191,15 +198,16 @@ def find_trouble_spots(measures: pd.DataFrame) -> list[Headline]:
     shrinking = (people[last_census] / people[first_census] - 1).mul(100).sort_values()
 
     rise_detail = (
-        f"since 2021. Only {clear_rises.index[0]}'s rise ({clear_rises.iloc[0]:+.1f}) is beyond the margin of error"
+        f"where poverty rose since 2021, though only {clear_rises.index[0]}'s rise "
+        f"({clear_rises.iloc[0]:+.1f} points) is beyond the margin of error"
     )
     if len(clear_rises) != 1:
-        rise_detail = f"since 2021. {len(clear_rises)} are beyond the margin of error"
+        rise_detail = f"where poverty rose since 2021, with {len(clear_rises)} rises beyond the margin of error"
     return [
         Headline(
             label="Slowest economy",
             value=growth.index[0],
-            detail=f"{growth.iloc[0]:+.1f}% a year since {GROWTH_START}. Next: {growth.index[1]}, {growth.index[2]}",
+            detail=f"{growth.iloc[0]:+.1f}% a year since {GROWTH_START}",
             layer="total_gdp",
             view="growth",
             start=GROWTH_START,
@@ -210,8 +218,7 @@ def find_trouble_spots(measures: pd.DataFrame) -> list[Headline]:
         Headline(
             label="Poorest place",
             value=poorest.index[0],
-            detail=f"{poorest.iloc[0]:.0f}% below the poverty line in {last_poverty}. "
-            f"Next: {poorest.index[1]}, {poorest.index[2]}",
+            detail=f"{poorest.iloc[0]:.0f}% below the poverty line in {last_poverty}",
             layer="poverty_rate",
             view="level",
             start=last_poverty,
@@ -231,7 +238,8 @@ def find_trouble_spots(measures: pd.DataFrame) -> list[Headline]:
         Headline(
             label="Poorest families fell behind",
             value=f"{(gap < 0).sum()} of {len(gap)} places",
-            detail=f"where the average family's income grew faster, 2021–{last_income}. Widest gap: {gap.index[0]}",
+            detail=f"where the average family's income grew faster from 2021 to {last_income}, "
+            f"with the widest gap in {gap.index[0]}",
             layer="poorest_40_income",
             view="growth",
             start=2021,
@@ -242,13 +250,107 @@ def find_trouble_spots(measures: pd.DataFrame) -> list[Headline]:
         Headline(
             label="Losing people",
             value=shrinking.index[0],
-            detail=f"{shrinking.iloc[0]:.1f}% since {first_census}. Next: {shrinking.index[1]}, {shrinking.index[2]}",
+            detail=f"{shrinking.iloc[0]:.1f}% since {first_census}",
             layer="density",
             view="growth",
             start=first_census,
             end=last_census,
             highest=False,
             place=shrinking.index[0],
+        ),
+    ]
+
+
+def find_more_bright_spots(measures: pd.DataFrame) -> list[Headline]:
+    """The Overview's other bright cards, including ones whose analysis is still to come."""
+    wide = pivot_measures(measures)
+    in_manila = set(measures.loc[measures["map_code"].str.startswith(METRO_MANILA), "place"])
+    real = wide["total_gdp"]
+    last_gdp = int(real.columns.max())
+    total = real[last_gdp].sum() / 1e9
+    country = yearly_growth(real.sum().to_frame().T, GROWTH_START, last_gdp).iloc[0]
+    rich = wide["gdp_per_person"][last_gdp].drop(in_manila, errors="ignore").sort_values(ascending=False)
+    return [
+        Headline(
+            label="The whole economy",
+            value=f"₱{total / 1000:.1f} trillion",
+            detail=f"GDP in {last_gdp} at 2018 prices, up {country:.1f}% a year since {GROWTH_START}",
+            layer="total_gdp",
+            view="level",
+            start=last_gdp,
+            end=last_gdp,
+        ),
+        Headline(
+            label="Richest beyond Manila",
+            value=rich.index[0],
+            detail=f"₱{rich.iloc[0]:,.0f} of GDP per person in {last_gdp}",
+            layer="gdp_per_person",
+            view="level",
+            start=last_gdp,
+            end=last_gdp,
+            place=rich.index[0],
+        ),
+        Headline(
+            label="Best all-round performer",
+            value="",
+            detail="The top place on one score for growth, people, poverty and the poorest families' income",
+            layer="total_gdp",
+            view="growth",
+            start=GROWTH_START,
+            end=last_gdp,
+            note="Coming soon",
+        ),
+        Headline(
+            label="Fastest-growing industry",
+            value="",
+            detail="The industries that added the most to growth, place by place",
+            layer="industry",
+            view="level",
+            start=last_gdp,
+            end=last_gdp,
+            note="Coming soon",
+        ),
+    ]
+
+
+def find_more_trouble_spots(measures: pd.DataFrame, flood_risk: pd.DataFrame) -> list[Headline]:
+    """The Overview's other trouble cards, including one whose analysis is still to come."""
+    wide = pivot_measures(measures)
+    last_gdp = int(wide["gdp_per_person"].columns.max())
+    poorest = wide["gdp_per_person"][last_gdp].sort_values()
+    flood = flood_risk.set_index("place")["value"].sort_values(ascending=False)
+    return [
+        Headline(
+            label="Lowest output per person",
+            value=poorest.index[0],
+            detail=f"₱{poorest.iloc[0]:,.0f} of GDP per person in {last_gdp}",
+            layer="gdp_per_person",
+            view="level",
+            start=last_gdp,
+            end=last_gdp,
+            highest=False,
+            place=poorest.index[0],
+        ),
+        Headline(
+            label="Most exposed to floods",
+            value=flood.index[0],
+            detail=f"{flood.iloc[0]:.0f}% of people live where a 1-in-100-year flood goes above 30 cm",
+            layer="flood_risk",
+            view="level",
+            start=last_gdp,
+            end=last_gdp,
+            place=flood.index[0],
+        ),
+        Headline(
+            label="Weakest all-round performer",
+            value="",
+            detail="The bottom place on the same score for growth, people, poverty and income",
+            layer="total_gdp",
+            view="growth",
+            start=GROWTH_START,
+            end=last_gdp,
+            highest=False,
+            note="Coming soon",
         ),
     ]
 

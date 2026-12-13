@@ -10,6 +10,7 @@ st.logo("static/sun.svg", size="large")
 page = st.navigation(
     [
         st.Page("app_pages/overview.py", title="Overview", icon=":material/map:", default=True),
+        st.Page("app_pages/explore.py", title="Explore", icon=":material/travel_explore:"),
         st.Page("app_pages/places.py", title="Places", icon=":material/location_on:"),
         st.Page("app_pages/compare.py", title="Compare", icon=":material/compare_arrows:"),
         st.Page("app_pages/why_this_matters.py", title="Why this matters", icon=":material/help:"),

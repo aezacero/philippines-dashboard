@@ -27,10 +27,16 @@ class Measure:
     source: str = ""
     # the first year counted on new boundaries in Makati and Taguig, so changes across it are left out
     boundary_break: int | None = None
+    # how a 0 is written when the source only says the value is tiny, such as PSA's "*" for poverty
+    zero_text: str | None = None
+
+    def number(self, value: float) -> str:
+        """The value alone: '12.0', or '<0.05' for a tiny value the source rounds to 0."""
+        return self.zero_text if value == 0 and self.zero_text else f"{value:{self.number_format}}"
 
     def label(self, value: float) -> str:
         """The value with its unit: '12% of people' or '120,000 pesos'."""
-        return f"{value:{self.number_format}}{self.unit_text}"
+        return f"{self.number(value)}{self.unit_text}"
 
     @property
     def unit_text(self) -> str:
@@ -78,6 +84,7 @@ MEASURES = {
         name="Poverty rate",
         unit="% of people",
         number_format=".1f",
+        zero_text="<0.05",
         colors=["#fbd5d5", "#f58a8f", "#e03131", "#b5152a"],
         color_range=(0, 60),
         ticks=[0, 20, 40, 60],
@@ -305,6 +312,38 @@ def color_places(data: pd.DataFrame, shapes: dict, metro_manila: bool = False, *
     return fig.update_traces(marker_line={"width": 0.5, "color": "#ffffff"})
 
 
+def draw_picker(places: pd.DataFrame, shapes: dict, chosen: list[str]) -> go.Figure:
+    """A plain map to click places on; places already chosen are blue."""
+    is_chosen = places["place"].isin(chosen)
+    fig = go.Figure(
+        go.Choroplethmap(
+            geojson=shapes,
+            locations=places["map_code"],
+            featureidkey="properties.map_code",
+            customdata=places[["place"]],
+            # a plain list: Streamlit's map doesn't read the packed 1-byte numbers Plotly makes from booleans
+            z=is_chosen.astype(int).tolist(),
+            colorscale=[[0, "#8a94a8"], [1, PLACE_COLORS[0]]],
+            marker_opacity=0.6,
+            # a clicked place stays solid while the others fade, until the page redraws with it in blue
+            selected={"marker": {"opacity": 0.95}},
+            unselected={"marker": {"opacity": 0.4}},
+            zmin=0,
+            zmax=1,
+            showscale=False,
+            marker_line={"width": 0.6, "color": "#ffffff"},
+            hovertemplate="<b>%{customdata[0]}</b><br>Click to pick<extra></extra>",
+        )
+    )
+    return fig.update_layout(
+        map={"style": "carto-voyager", "center": {"lat": 12.3, "lon": 122.5}, "zoom": 4.4},
+        margin={"l": 0, "r": 0, "t": 0, "b": 0},
+        height=520,
+        showlegend=False,
+        uirevision="picker",
+    )
+
+
 def finish_map(fig: go.Figure, shapes: dict, highlight: str | None, metro_manila: bool = False) -> go.Figure:
     add_blank_places(fig, shapes)
     add_highlight(fig, shapes, highlight)
@@ -388,7 +427,7 @@ def draw_ranking(
     # a table with its own colors keeps them; the others match the map
     colors = ranked["color"].tolist() if "color" in ranked else pick_bar_colors(ranked["value"], measure)
     names = ranked["industry"] + ", " if "color" in ranked else ""
-    labels = names + ranked["value"].map(f"{{:{measure.number_format}}}".format)
+    labels = names + ranked["value"].map(measure.number)
     if "color" in ranked:
         labels += "%"
     if highlight in set(ranked["place"]):

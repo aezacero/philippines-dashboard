@@ -9,6 +9,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Compare page: up to 3 places side by side, with the best value in each row in green.
 - Each place's region in `places.csv` and in the breakdown header.
 - PSA's yearly consumer price index (`prices.csv`) in `src/download_psa.py`, which can now ask PSA for only some values of a table.
+- Overview drawn as one picture: the country in the middle, cards on both sides and a line from each card to its place. Bright spots has 8 cards (new: the whole economy, ₱23.2 trillion, and Baguio as the richest place beyond Manila); Trouble spots has 8 (new: Sulu with the lowest output per person, and Manila as the most exposed to floods).
+- Gray "Coming soon" cards for the all-round score and the fastest-growing industry, and notes in each breakdown for what drove growth and income after inflation.
+- Explore page with the full map and its controls; the Overview's cards and the links on Why this matters open it.
+- "Pick on the map" drop-down on Places and Compare: click a place to open it or add it.
+- Phone version of the Overview: numbered markers on the map, the matching cards below it.
+- Each place's breakdown opens with its silhouette, large and faint, behind its name and figures, and a small country map marking where it is.
 
 ### Changed
 - New look, *tropical modern*: Bricolage Grotesque headings, Plus Jakarta Sans text, pill buttons, a sun logo and "Progress" in sun yellow.
@@ -16,6 +22,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Comparison and chart colors chosen to read on both backgrounds; the country is gray in industry charts.
 - The place chosen on one page carries over to the others.
 - Growth since 2019 is one setting (`GROWTH_START`) used by the cards and the Compare page.
+- The tour now walks through the Overview, Explore, Places and Compare, each step a one-line tip and a drawing of the app with arrows.
+- Cards no longer list the runners-up ("Next: …").
+- Big numbers are a little smaller (and smaller still on phones), so values like ₱234,308 are no longer cut off.
+- Text across the site rewritten so each note is one complete sentence instead of two clipped ones, and the About page's how-to now covers the new pages.
+
+### Fixed
+- Poverty shown as 0% for places PSA marks "*": it now reads "<0.05%", and its change is not computed.
 
 ## [Unreleased] — CP3 to CP5
 

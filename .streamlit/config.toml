@@ -6,7 +6,7 @@ font = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakart
 headingFontWeights = [700, 600, 600, 600, 500, 500]
 baseRadius = "large"
 buttonRadius = "full"
-metricValueFontSize = "2.25rem"
+metricValueFontSize = "1.75rem"
 metricValueFontWeight = 700
 # the gap below the top navigation bar; Streamlit adds the bar's own height on top
 paddingTop = "1.5rem"
