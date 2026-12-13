@@ -21,10 +21,12 @@ from src.charts import (
     draw_map,
     draw_ranking,
     draw_trend,
+    find_bar_cap,
     find_biggest_industries,
     growth_measure,
 )
 from src.tables import (
+    METRO_MANILA,
     Headline,
     build_flood_risk,
     build_industries,
@@ -66,7 +68,7 @@ PROFILE_FORMATS = {
     "poverty_rate": "{:.1f}%",
     "poorest_40_income": "₱{:,.0f}",
     "middle_income": "₱{:,.0f}",
-    "density": "{:,.0f}/km²",
+    "density": "{}/km²",
 }
 # Plotly's toolbar covers the legends
 NO_TOOLBAR = {"displayModeBar": False}
@@ -224,12 +226,15 @@ def show_map(
     with map_column:
         st.subheader(layer.title)
         unit = "Colored by type of industry" if layer.groups else measure.unit[0].upper() + measure.unit[1:]
-        st.caption(f"{unit}. {layer.note}")
+        with st.container(horizontal=True, vertical_alignment="center"):
+            st.caption(f"{unit}. {layer.note}")
+            # Metro Manila's cities are a few pixels wide at country scale
+            metro_manila = st.toggle("Zoom to Metro Manila", key=f"{prefix}_metro_manila", width="content")
         map_code = map_codes.get(highlight)
         st.plotly_chart(
-            draw_industry_map(data, shapes, layer.groups, map_code)
+            draw_industry_map(data, shapes, layer.groups, map_code, metro_manila)
             if layer.groups
-            else draw_map(data, shapes, measure, map_code),
+            else draw_map(data, shapes, measure, map_code, metro_manila),
             key=f"{prefix}_map",
             alt=f"Map of {layer.title}" + (f", with {highlight} highlighted" if highlight else ""),
         )
@@ -274,8 +279,16 @@ def show_map(
             selection_mode="points",
             alt=f"{end}: places ranked by {layer.title}",
         )
+        top = ranked.nlargest(2, "value")
+        if ends[end] and find_bar_cap(top["value"]):
+            st.caption(f"{top['place'].iloc[0]}'s bar is cut short so the others can be compared.")
+        if measure.name == "GDP per person":
+            st.caption(
+                "GDP per person counts output where it's produced. Business districts like Makati look very high "
+                "because many of their workers live elsewhere."
+            )
         if highlight:
-            st.markdown(describe_place(layer, ranked, highlight, ends[end]))
+            st.markdown(f"{describe_place(layer, ranked, highlight, ends[end])} [See full breakdown ↓](#breakdown)")
     return highlight
 
 
@@ -289,8 +302,16 @@ def latest_and_change(measures: pd.DataFrame, place: str, key: str) -> tuple[str
     if key == "total_gdp":
         values = values / 1e9
     year, value = int(values.index[-1]), values.iloc[-1]
+    # crowding goes up to tens of thousands, so shorten it to fit the card
+    shown = PROFILE_FORMATS[key].format(
+        f"{value / 1000:.1f}k"
+        if key == "density" and value >= 10_000
+        else f"{value:,.0f}"
+        if key == "density"
+        else value
+    )
     if len(values) < 2:
-        return PROFILE_FORMATS[key].format(value), None, str(year)
+        return shown, None, str(year)
 
     before, previous = int(values.index[-2]), values.iloc[-2]
     if measure.boundary_break and place in BOUNDARY_CHANGES and before < measure.boundary_break <= year:
@@ -299,7 +320,19 @@ def latest_and_change(measures: pd.DataFrame, place: str, key: str) -> tuple[str
         change = f"{value - previous:+.1f} points"
     else:
         change = f"{(value / previous - 1) * 100:+.1f}%"
-    return PROFILE_FORMATS[key].format(value), change, f"{year} vs {before}"
+    years = f"{year} vs {before}"
+    if "before inflation" in measure.unit:
+        years += ", before inflation"
+    return shown, change, years
+
+
+def national_gdp_per_person(measures: pd.DataFrame) -> pd.Series:
+    """The country's GDP per person each year, after inflation: total GDP over the people behind it."""
+    wide = measures[measures["measure"].isin(["total_gdp", "total_gdp_current", "gdp_per_person_current"])]
+    wide = wide.pivot_table(index=["place", "year"], columns="measure", values="value")
+    # PSA's GDP per person implies how many people each place's GDP is shared between
+    people = (wide["total_gdp_current"] / wide["gdp_per_person_current"]).groupby("year").sum()
+    return wide["total_gdp"].groupby("year").sum() / people
 
 
 def pick_colors(places: list[str]) -> dict[str, str]:
@@ -316,7 +349,7 @@ def pick_colors(places: list[str]) -> dict[str, str]:
 def show_profile(place: str, tables: dict, key: str, prefix: str) -> None:
     """Everything about one place: figures with ranks, industries, and a comparison over time."""
     measures, industries, places = tables["measures"], tables["industries"], tables["places"]
-    st.header(place, divider="gray")
+    st.header(place, divider="gray", anchor="breakdown")
 
     with st.container(horizontal=True):
         for name in PROFILE_FORMATS:
@@ -335,7 +368,15 @@ def show_profile(place: str, tables: dict, key: str, prefix: str) -> None:
 
     flood = tables["flood_risk"].set_index("place")["value"]
     if place in flood.index:
-        st.caption(f"Flood risk: {flood[place]:.0f}% of people in the surrounding province live in flood-prone areas.")
+        # flood figures cover whole provinces, or a district of Metro Manila
+        row = places.set_index("place").loc[place]
+        if row["map_code"].startswith(METRO_MANILA):
+            area = "this part of Metro Manila"
+        elif row["kind"] == "city":
+            area = "the surrounding province"
+        else:
+            area = "the province"
+        st.caption(f"Flood risk: {flood[place]:.0f}% of people in {area} live in flood-prone areas.")
 
     shares_column, compare_column = st.columns(2)
     with shares_column:
@@ -370,7 +411,9 @@ def show_profile(place: str, tables: dict, key: str, prefix: str) -> None:
         if compare_key == "total_gdp":
             data = data.assign(value=data["value"] / 1e9)
         st.plotly_chart(
-            draw_trend(data, measure, colors),
+            draw_trend(
+                data, measure, colors, national_gdp_per_person(measures) if compare_key == "gdp_per_person" else None
+            ),
             key=f"{prefix}_trend",
             config=NO_TOOLBAR,
             alt=f"{measure.name} over time in {', '.join(chosen)}",

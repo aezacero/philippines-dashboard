@@ -20,7 +20,7 @@ today and how it has changed since 2018.
 """
 )
 
-st.subheader("Which provinces are getting better?")
+st.subheader("Which places are getting better?")
 st.markdown(
     """
 **So far:** Iligan, Guimaras and Puerto Princesa grew fastest after inflation since 2019. Basilan, Sulu and

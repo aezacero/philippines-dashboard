@@ -37,7 +37,7 @@ A map dashboard showing which parts of the Philippines are booming, progressing,
 | Crowded = people per km² | Published by PSA | "Overpopulated": no agreed cutoff |
 | Boundary-file codes as the map key, stored in `src/place_codes.csv` | PSA and the map spell names differently | Joining the map on names |
 | GDP shown in constant 2018 prices | Changes over time aren't just inflation | Current prices: only fair within one year |
-| Log color scale for GDP and crowding | Makati and Manila would wash out everywhere else | Ordinary scale |
+| Log color scale for GDP and crowding, in one hue from light to dark | Makati and Manila would wash out everywhere else; GDP per person only goes one way, so it needs no middle color | Ordinary scale; red→blue→gold, which read as good vs bad and made the top bar look highlighted |
 | Same color range every year | A color always means the same amount | Rescaling each year |
 | Notebooks split by stage: `01_clean` saves tidy tables to `data/interim/`, `02_eda` asks the questions, `03_maps` draws maps | Cleaning stays separate from the questions, and every question reads the same tables | One notebook for cleaning and questions: grew hard to follow |
 | Dashboard reads the tidy tables in `data/interim/`, made by `01_clean`; only the map shapes still come from `src/prepare_data.py` | Cleaning lives in one place | A separate cleaning script for the app: the same cleaning twice |

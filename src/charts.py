@@ -37,14 +37,14 @@ class Measure:
         return self.unit if self.unit.startswith("%") else f" {self.unit}"
 
 
-# red is poorest, gray is typical, blue is rich and gold is richest
+# one blue from light (least) to dark (most), placed on a log scale of pesos
 GDP_COLORS = {
-    40_000: "#e5383b",
-    80_000: "#f0868a",
-    150_000: "#c3cad8",
-    400_000: "#6ea0f5",
-    1_000_000: "#2f62d9",
-    5_000_000: "#fcd116",
+    40_000: "#cfe0fa",
+    80_000: "#a6c4f3",
+    150_000: "#7aa6ec",
+    400_000: "#4f86e0",
+    1_000_000: "#2b62c4",
+    5_000_000: "#123f8f",
 }
 # Plotly wants each color's position from 0 to 1, measured here on a log scale
 log_pesos = np.log10(list(GDP_COLORS))
@@ -214,7 +214,9 @@ def find_biggest_industries(industries: pd.DataFrame) -> pd.DataFrame:
     return biggest.rename(columns={"share": "value"}).assign(group=group, color=color)
 
 
-def draw_map(data: pd.DataFrame, shapes: dict, measure: Measure, highlight: str | None = None) -> go.Figure:
+def draw_map(
+    data: pd.DataFrame, shapes: dict, measure: Measure, highlight: str | None = None, metro_manila: bool = False
+) -> go.Figure:
     """Color the places by value, and make the place with map code `highlight` stand out."""
     scale = np.log10 if measure.log else np.asarray
     fig = color_places(
@@ -223,6 +225,7 @@ def draw_map(data: pd.DataFrame, shapes: dict, measure: Measure, highlight: str 
         color_continuous_scale=measure.colors,
         range_color=list(scale(np.array(measure.color_range))),
         custom_data=["place", "value"],
+        metro_manila=metro_manila,
     )
     fig.update_traces(
         hovertemplate=f"<b>%{{customdata[0]}}</b><br>%{{customdata[1]:{measure.number_format}}}"
@@ -237,11 +240,11 @@ def draw_map(data: pd.DataFrame, shapes: dict, measure: Measure, highlight: str 
             "ticktext": [f"{tick:,}" for tick in measure.ticks],
         }
     )
-    return finish_map(fig, shapes, highlight)
+    return finish_map(fig, shapes, highlight, metro_manila)
 
 
 def draw_industry_map(
-    biggest: pd.DataFrame, shapes: dict, groups: list[str], highlight: str | None = None
+    biggest: pd.DataFrame, shapes: dict, groups: list[str], highlight: str | None = None, metro_manila: bool = False
 ) -> go.Figure:
     """Color each place by the group of its biggest industry."""
     # each group becomes a number, and each number gets one flat block of the color scale
@@ -253,6 +256,7 @@ def draw_industry_map(
         color_continuous_scale=blocks,
         range_color=[-0.5, count - 0.5],
         custom_data=["place", "industry", "value"],
+        metro_manila=metro_manila,
     )
     fig.update_traces(
         hovertemplate="<b>%{customdata[0]}</b><br>%{customdata[1]}, %{customdata[2]:.1f}% of GDP<extra></extra>"
@@ -273,31 +277,39 @@ def draw_industry_map(
             "ticktext": groups,
         }
     )
-    return finish_map(fig, shapes, highlight)
+    return finish_map(fig, shapes, highlight, metro_manila)
 
 
-def color_places(data: pd.DataFrame, shapes: dict, **options) -> go.Figure:
-    """A map of the places, colored by the column color_value."""
+def color_places(data: pd.DataFrame, shapes: dict, metro_manila: bool = False, **options) -> go.Figure:
+    """A map of the places, colored by the column color_value, showing the whole country or Metro Manila."""
+    view = (
+        {"center": {"lat": 14.58, "lon": 121.03}, "zoom": 9.4}
+        if metro_manila
+        else {
+            "center": {"lat": 12.3, "lon": 122.5},
+            "zoom": 4.7,
+        }
+    )
     fig = px.choropleth_map(
         data,
         geojson=shapes,
         locations="map_code",
         featureidkey="properties.map_code",
         color="color_value",
-        center={"lat": 12.3, "lon": 122.5},
-        zoom=4.7,
         map_style="carto-voyager",
         height=640,
+        **view,
         **options,
     )
     return fig.update_traces(marker_line={"width": 0.5, "color": "#ffffff"})
 
 
-def finish_map(fig: go.Figure, shapes: dict, highlight: str | None) -> go.Figure:
+def finish_map(fig: go.Figure, shapes: dict, highlight: str | None, metro_manila: bool = False) -> go.Figure:
     add_blank_places(fig, shapes)
     add_highlight(fig, shapes, highlight)
-    # uirevision keeps the user's zoom and position when the map is redrawn
-    return fig.update_layout(margin={"l": 0, "r": 0, "t": 0, "b": 0}, uirevision="map")
+    # uirevision keeps the user's zoom and position when the map is redrawn; a new value moves the view
+    revision = "metro_manila" if metro_manila else "country"
+    return fig.update_layout(margin={"l": 0, "r": 0, "t": 0, "b": 0}, uirevision=revision)
 
 
 def add_blank_places(fig: go.Figure, shapes: dict) -> None:
@@ -355,6 +367,14 @@ def pick_bar_colors(values: pd.Series, measure: Measure) -> list[str]:
     return sample_colorscale(measure.colors, list(positions))
 
 
+def find_bar_cap(values: pd.Series) -> float | None:
+    """Where to cut off a top bar that is over 3 times the next one, so the others stay readable."""
+    top = values.nlargest(2)
+    if len(top) < 2 or top.iloc[1] <= 0 or top.iloc[0] <= 3 * top.iloc[1]:
+        return None
+    return top.iloc[1] * 1.3
+
+
 def draw_ranking(
     data: pd.DataFrame,
     measure: Measure,
@@ -375,15 +395,18 @@ def draw_ranking(
         faded = [color.replace("rgb(", "rgba(").replace(")", ", 0.35)") for color in colors]
         colors = [c if place == highlight else f for place, c, f in zip(ranked["place"], colors, faded)]
 
-    fig = px.bar(ranked, x="value", y="place", orientation="h", text=labels, height=560)
+    # the bar is drawn to the cap, but its label and hover keep the real value
+    cap = find_bar_cap(ranked["value"]) if highest else None
+    plotted = ranked.assign(real=ranked["value"], value=ranked["value"].clip(upper=cap))
+    fig = px.bar(plotted, x="value", y="place", orientation="h", text=labels, custom_data=["real"], height=560)
     fig.update_traces(
         marker_color=colors,
         textposition="outside",
         cliponaxis=False,
-        hovertemplate=f"<b>%{{y}}</b><br>%{{x:{measure.number_format}}}{measure.unit_text}<extra></extra>",
+        hovertemplate=f"<b>%{{y}}</b><br>%{{customdata[0]:{measure.number_format}}}{measure.unit_text}<extra></extra>",
     )
     # bars already carry their values; the first row goes on top
-    low, high = min(ranked["value"].min(), 0), max(ranked["value"].max(), 0)
+    low, high = min(plotted["value"].min(), 0), max(plotted["value"].max(), 0)
     # room for the labels, which are longer when they name an industry
     room = ((high - low) or 1) * (0.6 if "color" in ranked else 0.25)
     fig.update_xaxes(
@@ -394,8 +417,10 @@ def draw_ranking(
     return fig.update_layout(margin={"l": 0, "r": 0, "t": 0, "b": 0}, bargap=0.35)
 
 
-def draw_trend(data: pd.DataFrame, measure: Measure, colors: dict[str, str]) -> go.Figure:
-    """Line per place over time."""
+def draw_trend(
+    data: pd.DataFrame, measure: Measure, colors: dict[str, str], national: pd.Series | None = None
+) -> go.Figure:
+    """Line per place over time, from zero, with an optional dashed line for the whole country."""
     fig = px.line(
         data,
         x="year",
@@ -407,6 +432,17 @@ def draw_trend(data: pd.DataFrame, measure: Measure, colors: dict[str, str]) -> 
         height=380,
     )
     fig.update_traces(line_width=2, marker_size=8, hovertemplate=f"%{{y:{measure.number_format}}}")
+    if national is not None:
+        fig.add_scatter(
+            x=national.index,
+            y=national.values,
+            name="Philippines",
+            mode="lines",
+            line={"color": "#8a94a8", "width": 1.5, "dash": "dash"},
+            hovertemplate=f"%{{y:{measure.number_format}}}",
+        )
+    # starting at zero keeps a small dip from looking like a crash
+    fig.update_yaxes(rangemode="tozero")
     return style_time_chart(fig, sorted(data["year"].unique()), measure.unit)
 
 

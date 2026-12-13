@@ -146,7 +146,8 @@ def find_bright_spots(measures: pd.DataFrame) -> list[Headline]:
         Headline(
             label="Biggest drop in poverty",
             value=falls.index[0],
-            detail=f"{falls.iloc[0]:+.0f} points since 2021. {len(falls)} places fell by more than the margin of error",
+            detail=f"Poverty down {-falls.iloc[0]:.0f} points since 2021. "
+            f"{len(falls)} places fell by more than the margin of error",
             layer="poverty_rate",
             view="growth",
             start=2021,

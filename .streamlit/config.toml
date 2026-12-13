@@ -8,6 +8,8 @@ borderColor = "#2a3a5e"
 linkColor = "#fcd116"
 metricValueFontSize = "2.5rem"
 metricValueFontWeight = 700
+# the gap below the top navigation bar; Streamlit adds the bar's own height on top
+paddingTop = "1.5rem"
 
 [browser]
 gatherUsageStats = false

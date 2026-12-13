@@ -29,7 +29,7 @@ TUTORIAL = [
         "Welcome",
         (
             "See which parts of the Philippines are growing and which are falling behind, beyond Manila and Cebu.\n\n"
-            "This takes four short steps. You can skip it and open it again with **How to use**."
+            "This takes four short steps. You can skip it and open it again with **Take the tour**."
         ),
     ),
     (
@@ -68,19 +68,23 @@ def show_tutorial() -> None:
     step = st.session_state.get("tutorial_step", 0)
     title, text = TUTORIAL[step]
     st.progress((step + 1) / len(TUTORIAL), text=f"Step {step + 1} of {len(TUTORIAL)}")
-    st.subheader(title)
-    st.markdown(text)
+    # the same height on every step, so the buttons below never move
+    with st.container(height=190, border=False):
+        st.subheader(title)
+        st.markdown(text)
 
     last = step == len(TUTORIAL) - 1
-    with st.container(horizontal=True, horizontal_alignment="distribute"):
-        # these buttons only rerun the pop-up, so it stays open on the next step
-        st.button("Back", disabled=step == 0, on_click=change_step, args=(step - 1,), key="tutorial_back")
-        if not last:
-            st.button("Next", type="primary", on_click=change_step, args=(step + 1,), key="tutorial_next")
-        # a full rerun closes the pop-up
-        if st.button(
-            "Start exploring" if last else "Skip", type="primary" if last else "tertiary", key="tutorial_close"
-        ):
+    with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+        with st.container(horizontal=True, width="content"):
+            # these buttons only rerun the pop-up, so it stays open on the next step
+            st.button("Back", disabled=step == 0, on_click=change_step, args=(step - 1,), key="tutorial_back")
+            if last:
+                # a full rerun closes the pop-up
+                if st.button("Start exploring", type="primary", key="tutorial_close"):
+                    st.rerun()
+            else:
+                st.button("Next", type="primary", on_click=change_step, args=(step + 1,), key="tutorial_next")
+        if not last and st.button("Skip", type="tertiary", key="tutorial_skip"):
             st.rerun()
 
 
@@ -104,25 +108,21 @@ def card_is_shown(headline: Headline) -> bool:
 tables = load_tables()
 
 st.title("Mapping Philippine Progress")
-st.caption("Where the country is growing, and where it's falling behind, beyond Manila and Cebu.")
+with st.container(horizontal=True, vertical_alignment="center"):
+    st.caption("Where the country is growing, and where it's falling behind, beyond Manila and Cebu.")
+    if st.button("New here? Take the tour", icon=":material/school:", type="tertiary", key="tutorial_open"):
+        st.session_state["tutorial_step"] = 0
+        show_tutorial()
 
 # set through session state rather than default=, because other pages can pick the mode too
 st.session_state.setdefault("mode", "Bright spots")
-with st.container(horizontal=True, vertical_alignment="bottom"):
-    mode_name = st.segmented_control(
-        "Show",
-        list(MODES),
-        format_func=lambda name: f"{MODES[name][2]} {name}",
-        required=True,
-        key="mode",
-    )
-    reopen = st.button("How to use", icon=":material/help:", type="tertiary", key="tutorial_open")
-
-# the tutorial opens by itself once per visit, and again from its button
-if reopen or not st.session_state.get("tutorial_seen"):
-    st.session_state["tutorial_seen"] = True
-    st.session_state["tutorial_step"] = 0
-    show_tutorial()
+mode_name = st.segmented_control(
+    "Show",
+    list(MODES),
+    format_func=lambda name: f"{MODES[name][2]} {name}",
+    required=True,
+    key="mode",
+)
 mode, color, icon = MODES[mode_name]
 
 with st.container(horizontal=True):

@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased] — CP3 to CP5
 
 ### Added
+- "Zoom to Metro Manila" switch above the map.
+- Tutorial pop-up in four steps, opened from "New here? Take the tour" under the title.
+- Dashed national line in the GDP per person chart over time.
+- Note under the GDP per person ranking that business districts like Makati look high because many workers live elsewhere.
+- "See full breakdown" link next to the highlighted place.
 - Public GitHub repo and a live app on Streamlit Community Cloud, named *Mapping Philippine Progress*.
 - Overview page with a Bright spots / Trouble spots switch:
   - Bright spots (blue): Metro Manila's 31% of GDP, Iligan as the fastest-growing economy (6.0% a year since 2019), Basilan's 37-point drop in poverty, and the 90 of 115 places where the poorest families caught up.
@@ -18,6 +23,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `README.md` with what the app shows, the data sources and how to run it.
 
 ### Changed
+- GDP per person map in one blue from light to dark, instead of red to blue to gold.
+- A ranking bar more than 3 times the next one is cut short, with its full value printed.
+- Charts over time start at zero.
+- Income changes in the breakdown say "before inflation".
+- Poverty card reads "Poverty down 37 points"; flood risk for Metro Manila cities says "this part of Metro Manila"; crowding shows as "14.6k/km²".
+- Less space above the title, so the cards show without scrolling on a laptop.
 - The app reads the cleaned tables in `data/interim/`; `src/prepare_data.py` now only matters for the map shapes.
 - Code split into `app.py` (navigation), `app_pages/` (one file per page), `src/ui.py` (map, ranking and breakdown) and `src/tables.py` (findings and ranks).
 - Map controls sit in one row above the map instead of in a sidebar.
