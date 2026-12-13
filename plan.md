@@ -120,8 +120,9 @@ Overview as an executive summary, depth on demand. Each phase leaves the live ap
 - [ ] Each card opens its place or insight on the Places page
 
 ### Phase 4: Polish (look and feel)
-- [ ] Restyle as **tropical modern**: clean but distinctive, not a generic dashboard. A characterful grotesque font, a sun mark, solid color blocks from the flag used with restraint, matching map colors
-- [ ] Light and dark versions (Streamlit's `[theme.light]` and `[theme.dark]`), switched from the app's settings menu; pick a softer background than pure white for light; for dark, a deep blue that reads as blue (around `#0a1f4d`), not today's near-black navy `#0b1220`
+- [x] Restyle as **tropical modern**: clean but distinctive, not a generic dashboard. A characterful grotesque font, a sun mark, solid color blocks from the flag used with restraint, matching map colors
+- [x] Light and dark versions (Streamlit's `[theme.light]` and `[theme.dark]`), switched from the app's settings menu; pick a softer background than pure white for light; for dark, a near-black blue (`#060a14`), darker than the old `#0b1220`
+- [ ] Color-block cards (needs a little CSS on keyed containers; Streamlit has no card background option)
 - [ ] Place outline as a faint background on the Places page
 - [ ] Photos for a few top places from Wikimedia Commons, credited
 

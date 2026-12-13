@@ -107,7 +107,7 @@ def card_is_shown(headline: Headline) -> bool:
 
 tables = load_tables()
 
-st.title("Mapping Philippine Progress")
+st.title("Mapping Philippine :yellow[Progress]")
 with st.container(horizontal=True, vertical_alignment="center"):
     st.caption("Where the country is growing, and where it's falling behind, beyond Manila and Cebu.")
     if st.button("New here? Take the tour", icon=":material/school:", type="tertiary", key="tutorial_open"):

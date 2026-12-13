@@ -4,6 +4,8 @@ from src.ui import check_data
 
 st.set_page_config(page_title="Mapping Philippine Progress", page_icon="🇵🇭", layout="wide")
 check_data()
+# the eight-ray sun from the flag, in the top bar
+st.logo("static/sun.svg", size="large")
 
 page = st.navigation(
     [

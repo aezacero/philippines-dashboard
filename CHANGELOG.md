@@ -11,6 +11,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - PSA's yearly consumer price index (`prices.csv`) in `src/download_psa.py`, which can now ask PSA for only some values of a table.
 
 ### Changed
+- New look, *tropical modern*: Bricolage Grotesque headings, Plus Jakarta Sans text, pill buttons, a sun logo and "Progress" in sun yellow.
+- Light (warm sand) and dark (near-black blue) versions, switched from the app's settings menu.
+- Comparison and chart colors chosen to read on both backgrounds; the country is gray in industry charts.
 - The place chosen on one page carries over to the others.
 - Growth since 2019 is one setting (`GROWTH_START`) used by the cards and the Compare page.
 

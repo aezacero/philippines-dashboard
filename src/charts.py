@@ -164,7 +164,8 @@ GROUP_COLORS = {
 }
 
 # one color per compared place, in an order that stays readable for colorblind people
-PLACE_COLORS = ["#fcd116", "#5b8def", "#f0525f", "#e8ecf4"]
+# mid-tones that read on both the light and the dark background
+PLACE_COLORS = ["#2f6fe0", "#e0533d", "#d9a400", "#14948a"]
 
 # 10 neighborhoods moved from Makati to Taguig: in 2020 for GDP, in 2025 for the family income survey
 BOUNDARY_CHANGES = ["City of Makati", "City of Taguig"]
@@ -494,7 +495,8 @@ def draw_industry_shares(shares: pd.DataFrame, place: str, order: list[str]) -> 
         },
         color_discrete_map={
             place: PLACE_COLORS[0],
-            "Philippines": PLACE_COLORS[0 if place == "Philippines" else 1],
+            # the country is the neutral reference, in gray
+            "Philippines": PLACE_COLORS[0] if place == "Philippines" else "#8a94a8",
         },
         barmode="group",
         orientation="h",
@@ -534,7 +536,7 @@ def draw_industry_growth(growth: pd.DataFrame, order: list[str]) -> go.Figure:
 
 def style_industry_chart(fig: go.Figure, x_title: str) -> go.Figure:
     """Shared look for the two industry charts."""
-    fig.update_xaxes(title=x_title, gridcolor="#24324f", zeroline=False)
+    fig.update_xaxes(title=x_title, zeroline=False)
     fig.update_yaxes(title=None)
     return fig.update_layout(
         legend={
@@ -552,7 +554,7 @@ def style_industry_chart(fig: go.Figure, x_title: str) -> go.Figure:
 def style_time_chart(fig: go.Figure, years: list, y_title: str) -> go.Figure:
     """Shared look for the two charts over time."""
     fig.update_xaxes(title=None, tickvals=years, showgrid=False)
-    fig.update_yaxes(title=y_title, gridcolor="#24324f", zeroline=False)
+    fig.update_yaxes(title=y_title, zeroline=False)
     return fig.update_layout(
         hovermode="x unified",
         legend={
