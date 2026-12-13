@@ -26,6 +26,7 @@ from src.charts import (
     growth_measure,
 )
 from src.tables import (
+    GROWTH_START,
     METRO_MANILA,
     Headline,
     build_flood_risk,
@@ -34,6 +35,7 @@ from src.tables import (
     find_bright_spots,
     find_trouble_spots,
     rank_place,
+    yearly_growth,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -346,10 +348,87 @@ def pick_colors(places: list[str]) -> dict[str, str]:
     return {place: colors[place] for place in places}
 
 
+def describe_kind(places: pd.DataFrame, place: str) -> str:
+    """'Province', 'City', or 'Town' for Pateros, which PSA lists with the cities."""
+    if place == "Pateros":
+        return "Town"
+    return places.set_index("place").loc[place, "kind"].capitalize()
+
+
+def remember_place(key: str) -> None:
+    """Keep the chosen place when the user changes page, since widget values are dropped then."""
+    value = st.session_state[key]
+    if isinstance(value, list):
+        # a cleared list keeps the last place; otherwise remember the one just added
+        if not value:
+            return
+        value = value[-1]
+    st.session_state["chosen_place"] = value
+
+
+def remember_places(key: str, saved: str) -> None:
+    """Copy a multiselect's places to a key that survives a page change, and remember the latest one."""
+    copy_state(key, saved)
+    remember_place(key)
+
+
+def latest_values(measures: pd.DataFrame, key: str, chosen: list[str]) -> pd.Series:
+    """Each chosen place's most recent value of one measure, blank if it has none."""
+    rows = measures[(measures["measure"] == key) & measures["place"].isin(chosen)].dropna(subset="value")
+    return rows.sort_values("year").groupby("place")["value"].last().reindex(chosen)
+
+
+def clearly_lowest(rates: pd.Series, errors: pd.Series) -> bool:
+    """Whether the lowest poverty rate is lower than the next one by more than the 95% error margin."""
+    order = rates.dropna().sort_values().index
+    if len(order) < 2:
+        return False
+    first, second = order[0], order[1]
+    margin = 1.96 * (errors[first] ** 2 + errors[second] ** 2) ** 0.5
+    return rates[second] - rates[first] > margin
+
+
+def write_row(values: pd.Series, shown: pd.Series, lower_is_better: bool | None) -> pd.Series:
+    """A row of the comparison: 'No data' where a value is missing, the best in bold green.
+    lower_is_better=None leaves the row unmarked."""
+    shown = shown.where(values.notna(), "No data")
+    if lower_is_better is None or values.notna().sum() < 2:
+        return shown
+    best = values.min() if lower_is_better else values.max()
+    return shown.where(values != best, ":green[**" + shown + "**]")
+
+
+def build_comparison(tables: dict, chosen: list[str]) -> pd.DataFrame:
+    """One column per place and one row per figure, written out, with the best of each row marked."""
+    measures, places = tables["measures"], tables["places"]
+    rows = {"Region": places.set_index("place").loc[chosen, "region"]}
+
+    for key in PROFILE_FORMATS:
+        measure = MEASURES[key]
+        values = latest_values(measures, key, chosen)
+        shown = pd.Series({place: latest_and_change(measures, place, key)[0] for place in chosen})
+        better: bool | None = measure.lower_is_better
+        # crowding is neither good nor bad; a poverty gap within the error margin may be noise
+        if key == "density" or (
+            key == "poverty_rate" and not clearly_lowest(values, latest_values(measures, "poverty_error", chosen))
+        ):
+            better = None
+        rows[measure.name] = write_row(values, shown, better)
+
+    total = measures[measures["measure"] == "total_gdp"].pivot(index="place", columns="year", values="value")
+    growth = yearly_growth(total, GROWTH_START, int(total.columns.max())).reindex(chosen)
+    rows[f"Economy growth a year, since {GROWTH_START}"] = write_row(growth, growth.map("{:+.1f}%".format), False)
+
+    flood = tables["flood_risk"].set_index("place")["value"].reindex(chosen)
+    rows["Flood risk"] = write_row(flood, flood.map("{:.0f}%".format), True)
+    return pd.DataFrame(rows).T
+
+
 def show_profile(place: str, tables: dict, key: str, prefix: str) -> None:
     """Everything about one place: figures with ranks, industries, and a comparison over time."""
     measures, industries, places = tables["measures"], tables["industries"], tables["places"]
     st.header(place, divider="gray", anchor="breakdown")
+    st.caption(f"{describe_kind(places, place)} in {places.set_index('place').loc[place, 'region']}")
 
     with st.container(horizontal=True):
         for name in PROFILE_FORMATS:

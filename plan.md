@@ -38,6 +38,8 @@ A map dashboard showing which parts of the Philippines are booming, progressing,
 | Boundary-file codes as the map key, stored in `src/place_codes.csv` | PSA and the map spell names differently | Joining the map on names |
 | GDP shown in constant 2018 prices | Changes over time aren't just inflation | Current prices: only fair within one year |
 | Log color scale for GDP and crowding, in one hue from light to dark | Makati and Manila would wash out everywhere else; GDP per person only goes one way, so it needs no middle color | Ordinary scale; red→blue→gold, which read as good vs bad and made the top bar look highlighted |
+| Compare marks the lowest poverty rate only when the gap beats the margin of error | City estimates are noisy; 0.0% vs 0.8% may be chance | Always mark the lowest |
+| Tropical modern look, with light and dark versions | Upbeat and distinctive, and readers can pick a background | Editorial almanac (serif on warm paper); one locked theme |
 | Same color range every year | A color always means the same amount | Rescaling each year |
 | Notebooks split by stage: `01_clean` saves tidy tables to `data/interim/`, `02_eda` asks the questions, `03_maps` draws maps | Cleaning stays separate from the questions, and every question reads the same tables | One notebook for cleaning and questions: grew hard to follow |
 | Dashboard reads the tidy tables in `data/interim/`, made by `01_clean`; only the map shapes still come from `src/prepare_data.py` | Cleaning lives in one place | A separate cleaning script for the app: the same cleaning twice |
@@ -93,6 +95,38 @@ One dataset, all the way to the screen.
 
 **Done when:** at least two of the three name a richer or progressing place unprompted.
 
+## CP6 — Redesign: from foundations to polish (L)
+Overview as an executive summary, depth on demand. Each phase leaves the live app working.
+
+### Phase 1: Foundations (data and analysis)
+- [x] Add each place's region (Region I to BARMM) to `places.csv`, from the first 7 characters of its map code
+- [ ] Adjust family income for inflation with each province's consumer price index
+  - [x] Download PSA's yearly price index (2018 = 100) to `data/raw/psa/prices.csv`
+  - [ ] **(You)** Clean it and divide income by it in `01_clean` (hint cell ready)
+- [ ] **(You)** Split each place's growth into what each industry added or took away (shift-share), in `02_eda.ipynb`
+- [ ] **(You)** Write the overall performance score: GDP growth, population growth, fall in poverty, poorest 40%'s income
+
+### Phase 2: Structure (pages and navigation)
+- [x] Places page: pick a place from a list filtered by region (regions in Region I, II, III… order)
+- [ ] Pick a place by clicking the map (check that map clicks work)
+- [x] Breakdown: figures with ranks, region, flood risk, industries, trends
+- [ ] Add what drove growth, once the shift-share is done
+- [x] Compare 2–3 places in a table: aspects as rows, places as columns, best of each row in green (poverty only when the gap is bigger than the margin of error)
+- [x] The chosen place carries over between Places, Compare and back
+- [ ] Explore page: the current map with all its controls
+
+### Phase 3: Story (Overview as an executive summary)
+- [ ] Clean map with 8 cards: Manila's size, total economy, fastest-growing economy, best overall performer, biggest drop in poverty, poorest families catching up, fastest-growing industry, one place to watch
+- [ ] Each card opens its place or insight on the Places page
+
+### Phase 4: Polish (look and feel)
+- [ ] Restyle as **tropical modern**: clean but distinctive, not a generic dashboard. A characterful grotesque font, a sun mark, solid color blocks from the flag used with restraint, matching map colors
+- [ ] Light and dark versions (Streamlit's `[theme.light]` and `[theme.dark]`), switched from the app's settings menu; pick a softer background than pure white for light; for dark, a deep blue that reads as blue (around `#0a1f4d`), not today's near-black navy `#0b1220`
+- [ ] Place outline as a faint background on the Places page
+- [ ] Photos for a few top places from Wikimedia Commons, credited
+
+**Done when:** a first-time visitor gets the story from the Overview alone, and can open any place and compare it with others in two clicks.
+
 ## Progress
 | CP | What | Status | Branch / PR | Tests |
 |---|---|---|---|---|
@@ -101,6 +135,7 @@ One dataset, all the way to the screen.
 | CP3 | The four views | 🟡 in progress: booming formula next | `main` | click-through script, not in repo |
 | CP4 | Explore and compare | 🟡 in progress: compare and breakdown done | `main` | click-through script, not in repo |
 | CP5 | 30-second test and sharing | 🟡 in progress: online, not yet tested on people | `main` | – |
+| CP6 | Redesign: foundations to polish | 🟡 in progress: regions, Places and Compare done; income after inflation and score are yours | `main` | click-through scripts, not in repo |
 
 ## Risks
 | Risk | Early sign | Fallback |

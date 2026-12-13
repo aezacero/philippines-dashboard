@@ -13,6 +13,7 @@ TABLES = {
     "family_income.csv": "1E/IE/0121E3AMIE0.px",
     "age_groups.csv": "1A/PO_2024/0201A6DPAG0.px",
     "urban.csv": "1A/PO_2024/0241A6DPUP1.px",
+    "prices.csv": "2M/PI/CPI/2018NEW/0012M4ACP22.px",
 }
 # what each table calls its place column, if not Geolocation
 PLACE_COLUMNS = {
@@ -20,6 +21,11 @@ PLACE_COLUMNS = {
     "family_income.csv": "Region, Province, and HUC",
     "age_groups.csv": "Geographic Location",
     "urban.csv": "Geographic Location",
+}
+
+# other columns to narrow down, by PSA's value codes; prices only needs "0 - ALL ITEMS" and the yearly "Ave" (code 12)
+FILTERS = {
+    "prices.csv": {"Commodity Description": ["0"], "Period": ["12"]},
 }
 
 OUT.mkdir(parents=True, exist_ok=True)
@@ -36,6 +42,8 @@ for filename, table in TABLES.items():
         "query": [{"code": place_column, "selection": {"filter": "all", "values": ["*"]}}],
         "response": {"format": "csv"},
     }
+    for column, values in FILTERS.get(filename, {}).items():
+        query["query"].append({"code": column, "selection": {"filter": "item", "values": values}})
     response = requests.post(API + table, json=query, timeout=60)
     response.raise_for_status()
 

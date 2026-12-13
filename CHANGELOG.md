@@ -2,6 +2,18 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] — CP6 redesign
+
+### Added
+- Places page: pick a region, then a place, and see its full breakdown.
+- Compare page: up to 3 places side by side, with the best value in each row in green.
+- Each place's region in `places.csv` and in the breakdown header.
+- PSA's yearly consumer price index (`prices.csv`) in `src/download_psa.py`, which can now ask PSA for only some values of a table.
+
+### Changed
+- The place chosen on one page carries over to the others.
+- Growth since 2019 is one setting (`GROWTH_START`) used by the cards and the Compare page.
+
 ## [Unreleased] — CP3 to CP5
 
 ### Added

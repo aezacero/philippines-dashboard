@@ -7,6 +7,8 @@ import pandas as pd
 
 # Metro Manila's places share this start of their map code
 METRO_MANILA = "PHL.013"
+# growth is measured from the last year before the pandemic
+GROWTH_START = 2019
 
 
 def build_measures(interim: Path, places: pd.DataFrame) -> pd.DataFrame:
@@ -111,10 +113,9 @@ def find_bright_spots(measures: pd.DataFrame) -> list[Headline]:
     gdp_share = gdp.loc[gdp.index.isin(in_manila), last_gdp].sum() / gdp[last_gdp].sum() * 100
     people_share = people.loc[people.index.isin(in_manila), last_census].sum() / people[last_census].sum() * 100
 
-    # 2019 is the last year before the pandemic
     real = wide["total_gdp"]
-    growth = yearly_growth(real, 2019, last_gdp).drop(in_manila, errors="ignore").sort_values(ascending=False)
-    country = yearly_growth(real.sum().to_frame().T, 2019, last_gdp).iloc[0]
+    growth = yearly_growth(real, GROWTH_START, last_gdp).drop(in_manila, errors="ignore").sort_values(ascending=False)
+    country = yearly_growth(real.sum().to_frame().T, GROWTH_START, last_gdp).iloc[0]
 
     last_poverty = int(wide["poverty_rate"].columns.max())
     change, clear = poverty_change(wide, 2021, last_poverty)
@@ -136,10 +137,10 @@ def find_bright_spots(measures: pd.DataFrame) -> list[Headline]:
         Headline(
             label="Fastest-growing economy",
             value=growth.index[0],
-            detail=f"{growth.iloc[0]:.1f}% a year since 2019 (country: {country:.1f}%)",
+            detail=f"{growth.iloc[0]:.1f}% a year since {GROWTH_START} (country: {country:.1f}%)",
             layer="total_gdp",
             view="growth",
-            start=2019,
+            start=GROWTH_START,
             end=last_gdp,
             place=growth.index[0],
         ),
@@ -173,7 +174,7 @@ def find_trouble_spots(measures: pd.DataFrame) -> list[Headline]:
 
     real = wide["total_gdp"]
     last_gdp = int(real.columns.max())
-    growth = yearly_growth(real, 2019, last_gdp).drop(in_manila, errors="ignore").sort_values()
+    growth = yearly_growth(real, GROWTH_START, last_gdp).drop(in_manila, errors="ignore").sort_values()
 
     rate = wide["poverty_rate"]
     last_poverty = int(rate.columns.max())
@@ -198,10 +199,10 @@ def find_trouble_spots(measures: pd.DataFrame) -> list[Headline]:
         Headline(
             label="Slowest economy",
             value=growth.index[0],
-            detail=f"{growth.iloc[0]:+.1f}% a year since 2019. Next: {growth.index[1]}, {growth.index[2]}",
+            detail=f"{growth.iloc[0]:+.1f}% a year since {GROWTH_START}. Next: {growth.index[1]}, {growth.index[2]}",
             layer="total_gdp",
             view="growth",
-            start=2019,
+            start=GROWTH_START,
             end=last_gdp,
             highest=False,
             place=growth.index[0],
