@@ -1,158 +1,158 @@
 # Philippines Dashboard: Part A plan
 
 ## Goal
-A map dashboard showing which parts of the Philippines are booming, progressing, poor or crowded, beyond Manila and Cebu.
+A story site, *Mapping Philippine Progress*, that answers one question: **which places in the Philippines are progressing, and which are falling behind?** It is told in three chapters, with map tools for readers who want to explore on their own.
 
-**Done when:** after 30 seconds, someone who hasn't seen it can name one place that is richer than they thought and one that is progressing a lot.
+**Done when:** after 30 seconds, someone who hasn't seen it can name one place that is progressing and one that is falling behind, and say roughly why.
 
 ## Context & constraints
-- **Timeline:** personal project, no deadline assumed.
-- **Stack:** Python, uv, pandas, GeoPandas, Streamlit, Plotly.
+- **Timeline:** personal project, no deadline.
+- **Readers:** Filipinos and anyone curious about the economy; a first look for people scouting places for business, not an investment verdict.
+- **Stack:** Python, uv, pandas, GeoPandas, Streamlit, Plotly; deployed from the public repo on Streamlit Community Cloud.
 - **Data:**
-  - PSA OpenSTAT API: GDP for 117 places (2018–2025), poverty (2018, 2021, 2023), population (2010, 2015, 2020, 2024) and density.
-  - HDX `cod-ab-phl`: map boundaries.
-- **Learning goal:** joining datasets by place, and turning vague words into metrics.
+  - PSA: GDP for 117 places (2018–2025), poverty with standard errors (2018, 2021, 2023, 2025; no standard errors for 2018), population (2015, 2020, 2024) and density, family income, GDP by industry.
+  - HDX `cod-ab-phl`: map boundaries. Flood exposure by province.
+- **Learning goal:** turning vague words into metrics, and explaining what drives the numbers.
+- **Who does what:** Ali does the analysis and writes the story's words; Claude builds the site.
 
 ## Scope
 **In**
 - The 117 provinces and large cities with GDP figures
-- Four views: booming, progressing, poor, crowded
-- A page for each place, with year-on-year charts and side-by-side comparison
+- A landing question, three story chapters, and the Explore, Places and Compare tools
+- Data caveats shown where they apply
 
 **Out (for now)**
+- Part B, the budget surprise: it becomes the story's epilogue and gets its own plan later
 - Town-level detail
-- Local budgets and the budget-surprise model (Part B)
-- Typhoon risk, tourism, news
-- Growth prediction
-- A single "best city" score
+- Typhoon risk, tourism, news, the "sick man of Asia" comparison with other countries
+- Forecasts: chapter 2 shows momentum, not predictions
 
 ## Design decisions
 | Decision | Why | Rejected |
 |---|---|---|
 | 117 places | Complete map, no blank areas | Town level: no GDP data |
-| Separate views | Disagreements between views are the story | One blended score hides them |
-| Streamlit | All Python, quick to share | JavaScript web app: more to learn at once |
-| Booming has two parts. **Economic boom:** total GDP growth after inflation, and population growth. **Inclusive improvement:** the fall in poverty, and the income growth of the poorest 40% of families | Based on established economics: places people move to grow in output and population (Rosen–Roback, Glaeser 1995), and growth counts as inclusive when it reaches poor people (Kakwani & Pernia 2000; the World Bank's bottom-40% "shared prosperity" measure). Average income can rise because only the rich get richer | GDP growth alone: ignores whether families benefit. Causes such as industry, flood risk or crowding in the definition: they would then "explain" booming by construction |
+| Story first, tools second: the landing question, three chapters ("The story"), then Explore, Places and Compare ("Explore yourself") | Readers asked for a message and a flow; the tools stay for those who want to dig | Only the tools, with findings spread evenly across pages |
+| **Progressing = a 2×2 of groups.** Axes: GDP per person growth since 2019, and the poverty fall in points from 2021 to 2025, each against the national rate. Groups: inclusive progress, growth without inclusion, inclusive but slow, falling behind; places ranked within each group by distance from the lines | Two yes/no questions anyone can check; keeps "growth without inclusion" visible | One weighted score: the weights can't be defended, and it hides the growth-without-inclusion places |
+| A progress index (0–100, the average of each place's percentile on the two axes) as a secondary number | Gives a "ranks 37th of 117" hook without contradicting the groups | A separate score with its own measures |
+| The national rate as the benchmark for both progressing and falling behind | Easy to read: "faster than the country" | The median of the 117 places |
+| "Consistently" = above the national rate in at least 4 of the 6 yearly growth rates (2019–2025) | 2020 scrambles everything, so all 6 is too strict | Every year |
+| Poverty fall in percentage points; places at or below 9% poverty are labelled "already low" | Points read naturally ("5 fewer poor people per 100"); 9% is the national 2028 target, and below it a place has little room to fall (`notebooks/04_threshold.ipynb`) | Share fallen; a 2% or 10% cut-off |
+| A poverty change within the 95% margin of error counts as "no clear change" | Poverty comes from a survey; small changes can be sampling luck | Count every change |
+| GDP from 2019 (before COVID), poverty from 2021 (first year with standard errors); 2018 poverty shown as long-run context | Avoids measuring the 2021 rebound as growth, and every poverty change can be tested | One window for both: 2018 has no margins, 2021 GDP is a rebound |
+| Momentum = recent acceleration: growth in the last two years against the average since 2019 | Past growth predicted later growth poorly in the EDA | A forecast |
+| Reasons from the data: industry mix (shift-share), population vs output per person, starting point; hand-written context notes for headline places only. The text says "driving", not "causing" | The data shows what moved with the change, not proof of cause | Foreign investment and policy: no data by place |
 | Poor = % of people below the poverty line | Official measure, with error margins | GDP per person: not household income |
 | Crowded = people per km² | Published by PSA | "Overpopulated": no agreed cutoff |
 | Boundary-file codes as the map key, stored in `src/place_codes.csv` | PSA and the map spell names differently | Joining the map on names |
 | GDP shown in constant 2018 prices | Changes over time aren't just inflation | Current prices: only fair within one year |
-| Log color scale for GDP and crowding, in one hue from light to dark | Makati and Manila would wash out everywhere else; GDP per person only goes one way, so it needs no middle color | Ordinary scale; red→blue→gold, which read as good vs bad and made the top bar look highlighted |
-| Compare marks the lowest poverty rate only when the gap beats the margin of error | City estimates are noisy; 0.0% vs 0.8% may be chance | Always mark the lowest |
-| Tropical modern look, with light and dark versions | Upbeat and distinctive, and readers can pick a background | Editorial almanac (serif on warm paper); one locked theme |
+| Log color scale for GDP and crowding, in one hue from light to dark | Makati and Manila would wash out everywhere else | Ordinary scale; red→blue→gold |
+| Compare marks the lowest poverty rate only when the gap beats the margin of error | City estimates are noisy | Always mark the lowest |
+| Tropical modern look, with light and dark versions | Upbeat and distinctive | Editorial almanac; one locked theme |
 | Same color range every year | A color always means the same amount | Rescaling each year |
-| Notebooks split by stage: `01_clean` saves tidy tables to `data/interim/`, `02_eda` asks the questions, `03_maps` draws maps | Cleaning stays separate from the questions, and every question reads the same tables | One notebook for cleaning and questions: grew hard to follow |
-| Dashboard reads the tidy tables in `data/interim/`, made by `01_clean`; only the map shapes still come from `src/prepare_data.py` | Cleaning lives in one place | A separate cleaning script for the app: the same cleaning twice |
-| An Overview page: bright-spot and trouble-spot cards (blue and orange) that set the map's own controls, the map with its controls above it, and a breakdown of the chosen place with its rank among cities or provinces. About, Why this matters and Sources get their own pages | A visitor starts from a finding and keeps exploring from there, without the page jumping | Layers in a sidebar (took space, distracting captions); a separate Findings page next to a Map page; national totals as headline numbers |
-| Public GitHub repo with the small cleaned tables (`data/interim/`, 1.7 MB) and map shapes (1.1 MB) committed; raw files stay out | Streamlit Community Cloud runs the app from the repo and has no storage of its own | Downloading the data when the app starts: slower and breaks if PSA's site changes |
+| Notebooks split by stage: `01_clean` saves tidy tables to `data/interim/`, `02_eda` asks the questions, `03_maps` draws maps, `04_threshold` sets the "already low" cut-off | Every question reads the same tables | One notebook for everything |
+| Dashboard reads the tidy tables in `data/interim/`; only the map shapes come from `src/prepare_data.py` | Cleaning lives in one place | A separate cleaning script for the app |
+| Public GitHub repo with the small cleaned tables and map shapes committed; raw files stay out | Streamlit Community Cloud has no storage of its own | Downloading the data when the app starts |
 
-## CP1 — First map (M) ✅
-One dataset, all the way to the screen.
-- [x] Set up the project folder and dependencies
-- [x] Download GDP per person and save the raw file unchanged
-- [x] Download the boundaries and build one shape for each of the 117 places, cutting large cities out of their provinces
-- [x] **(You)** Build the table matching PSA place names to map codes
-- [x] Show GDP per person on a Streamlit map
+## Done so far
+- **Data:** 117 places matched to map shapes; GDP, poverty (2018–2025, with standard errors), population, density, family income and income by tenth, GDP by industry, flood exposure and regions in tidy tables with checks; yearly price index downloaded; misleading Makati and Taguig values flagged; the "already low" threshold investigated.
+- **Pages:** Overview (map picture with bright and trouble cards, phone version, tour), Explore (map with layers, views, years, top and bottom lists), Places (pick from a list or the map, breakdown with ranks, region, flood risk, industries, trends, silhouette header), Compare (2–3 places, best of each row marked), Why this matters, About, Sources.
+- **Look:** tropical modern style in light and dark, color-block cards, phone layout.
+- **Sharing:** online on Streamlit Community Cloud.
 
-**Done when:** the app runs locally, all 117 places are colored, and none are unmatched.
+## Stage 1 — Ready now (M)
+Nothing here waits on the analysis.
 
-## CP2 — One clean table (M)
-- [x] Add total GDP, poverty, population and density
-- [ ] **(You)** Decide what to do where tables disagree on boundaries
-  - Cotabato City has a poverty rate but no GDP of its own, so it isn't on the map
-  - The Maguindanao provinces have no poverty rate before 2023, and San Juan has none after 2018
-  - PSA's land area doesn't match the map for some places (Rizal: 988 vs about 1,680 km²)
-  - The population behind GDP differs from the census (Basilan 2024: 13% lower)
-- [x] Add checks: 117 places, no duplicates, missing values listed
-- [ ] Compare five values with PSA's website
+**Site**
+- [ ] Landing intro on the Overview: title, headline question and intention sentence (placeholder until Ali writes it)
+- [ ] Menu groups: "The story" (Overview, chapter 1, chapter 2), "Explore yourself" (Explore, Places, Compare), and About, Why this matters, Sources
+- [ ] Chapter 1 and chapter 2 pages with "Coming soon" placeholders
+- [ ] Callout styles: one big headline number, pull quotes, a takeaway line above charts
+- [ ] Sources line at the bottom of every page
+- [ ] Titles, units and data years on every chart
+- [ ] Flag data caveats where the place or measure appears (list in `ideas.md`, 2026-12-14); keep flagged places out of cards
+- [ ] Check picker clicks on the live app
+- [ ] Photos from Wikipedia for each place, credited with author and licence (draft lookup in `src/fetch_photos.py`)
 
-**Done when:** one table covers all 117 places, checks pass, and five values match PSA's website.
+**Chapter 2: momentum**
+- [ ] **(You)** Write the momentum formula in a notebook: growth in 2024–2025 against the average since 2019
+- [ ] Build the chapter 2 page from it
 
-## CP3 — The four views (M)
-- [ ] **(You)** Write each booming measure as a formula in `02_eda.ipynb`, and choose one period for all four
-- [x] Download poverty and family income for 2018–2025, including income by tenth of families
-- [ ] Adjust income for inflation with each province's consumer price index
-- [x] Count poverty as falling only when the change is larger than its error margin (in the findings cards; the map's change view still shows every change)
-- [x] Add a view switcher and top-10 and bottom-10 lists (GDP per person, poverty and crowding so far)
-- [ ] Add booming and progressing to the switcher
-- [x] Flag misleading values (Makati and Taguig)
+**Data and words**
+- [ ] Compare five values with PSA's website (three poverty values matched on 2026-12-14: Aklan, Ilocos Norte, Zamboanga Sibugay)
+- [ ] **(You)** Decide what to do where tables disagree on boundaries: Cotabato City (poverty but no GDP), the Maguindanao provinces (no poverty before 2023), Rizal's land area, Basilan's population
+- [ ] **(You)** Intention sentence and subtitle: "This site explores ___ to show ___ so that ___ can ___."
 
-**Done when:** you can switch between four views and explain why the top place in each one ranks first.
+**Done when:** the Overview opens with the question and intro, the menu shows the story and explore groups, every chart has a title, unit and year, and chapter 2 is live.
 
-## CP4 — Explore and compare (M)
-- [x] Choose a place to see its trends and year-on-year changes
-- [x] Compare up to four places side by side
-- [x] **(You)** Pick the opening surprise: four bright-spot and five trouble-spot cards. The "richer than Cebu City" card was dropped
+## Stage 2 — Your analysis (L)
+All **(You)**, in notebooks. Each piece unlocks part of Stage 3.
+- [ ] National benchmarks: national GDP per person growth (sum of the 117 places) and the national poverty fall (PSA's "PHILIPPINES" row)
+- [ ] **The 2×2 groups:** each place's group and its distance from the lines, using the rules in Design decisions
+- [ ] The progress index (0–100) from the same two axes
+- [ ] Population vs output per person: how much of each place's GDP growth came from more people
+- [ ] Catch-up check: did places that started poorer grow faster?
+- [ ] Shift-share: what each industry added to or took from each place's growth
+- [ ] Family income after inflation (price index downloaded; hint cell ready in `01_clean`)
+- [ ] One "did you know" finding per chapter
 
-**Done when:** you can compare Iloilo, Cagayan de Oro and Cebu City without touching code.
+**Done when:** every place has a group, an index and a growth split, the shift-share runs for all places, and each answer has an **Answer:** cell.
 
-## CP5 — 30-second test and sharing (S)
-- [ ] Add titles, units, sources and data years to every chart (sources and data issues have their own page)
-- [ ] Add a "How to use" section to the dashboard
-- [ ] Show it to three people for 30 seconds and ask what surprised them
+## Stage 3 — Story built on the analysis (M)
+Each item names what it waits for.
+- [ ] Chapter 1 page: quadrant chart, a leaderboard for each group, and a "why" line for the top places (needs the 2×2, the growth split and the shift-share)
+- [ ] Best and weakest all-round cards on the Overview (needs the 2×2)
+- [ ] "Progressing" view on Explore, and the index rank on Places (needs the 2×2 and the index)
+- [ ] Fastest-growing industry card, "What drove growth" in the breakdown (needs the shift-share)
+- [ ] Each card opens a pop-up with a detailed breakdown and its reasons (needs the shift-share)
+- [ ] Income after inflation in the app, replacing the "before inflation" captions (needs the income work)
+- [ ] Fold Why this matters into the chapters as their "why it matters" lines (needs chapter 1)
+- [ ] **(You)** Hand-written context notes for the headline places (needs chapter 1's list)
+
+**Done when:** no "Coming soon" note is left, and chapter 1 explains each top place in one line.
+
+## Stage 4 — Test and share (S)
+- [ ] Show it to three people for 30 seconds and ask which place is progressing, which is falling behind, and why
 - [ ] Fix the main thing that confused them
-- [x] Put it online: public repo, deployed on Streamlit Community Cloud as *Mapping Philippine Progress*
 
-**Done when:** at least two of the three name a richer or progressing place unprompted.
+**Done when:** at least two of the three name a progressing and a falling-behind place unprompted.
 
-## CP6 — Redesign: from foundations to polish (L)
-Overview as an executive summary, depth on demand. Each phase leaves the live app working.
+## Stage 5 — Clean up the repo for public viewing (M)
+No dependencies: quick wins can start anytime, but the final pass on the docs comes after Stage 3, so they describe the finished site.
 
-### Phase 1: Foundations (data and analysis)
-- [x] Add each place's region (Region I to BARMM) to `places.csv`, from the first 7 characters of its map code
-- [ ] Adjust family income for inflation with each province's consumer price index
-  - [x] Download PSA's yearly price index (2018 = 100) to `data/raw/psa/prices.csv`
-  - [ ] **(You)** Clean it and divide income by it in `01_clean` (hint cell ready)
-- [ ] **(You)** Split each place's growth into what each industry added or took away (shift-share), in `02_eda.ipynb`
-- [ ] **(You)** Write the overall performance score: GDP growth, population growth, fall in poverty, poorest 40%'s income
+**Decide what is public**
+- [ ] **(You)** Working notes: keep `plan.md`, `ideas.md` and `CHANGELOG.md` public, move them to a `docs/` folder, or keep them local only (untracked)
+- [ ] **(You)** Keep or remove `.devcontainer/`
 
-### Phase 2: Structure (pages and navigation)
-- [x] Places page: pick a place from a list filtered by region (regions in Region I, II, III… order)
-- [x] Pick a place by clicking the map: a "Pick on the map" drop-down on Places and Compare; click the place itself (clicks not yet checked in a real browser)
-- [x] Breakdown: figures with ranks, region, flood risk, industries, trends
-- [ ] Add what drove growth, once the shift-share is done (a "Coming soon" note holds its place in the breakdown)
-- [x] Compare 2–3 places in a table: aspects as rows, places as columns, best of each row in green (poverty only when the gap is bigger than the margin of error)
-- [x] The chosen place carries over between Places, Compare and back
-- [x] Explore page: the current map with all its controls; cards and links from other pages open it
+**Front page**
+- [ ] Rewrite `README.md` story-first: the headline question, the live link, a screenshot, how "progressing" is defined, data and caveats, how to run it, the folder layout
+- [ ] Licence for the code, and data attribution that follows PSA's terms of use and the HDX licences
+- [ ] GitHub repo description, topics and website link
 
-### Phase 3: Story (Overview as an executive summary)
-- [x] Fixed map in the center drawn as a picture, with cards on both sides and lines from each card to its place; Bright spots and Trouble spots each have their own set of cards
-- [ ] The 8 cards on each side
-  - [x] Bright: Manila's share, total economy, fastest-growing economy, richest beyond Manila, biggest drop in poverty, poorest families catching up
-  - [x] Trouble: slowest economy, poorest place, poverty went up, poorest families fell behind, losing people, lowest output per person, most exposed to floods
-  - [ ] **(You)** Best and weakest all-round performer, from the score (gray "Coming soon" cards for now)
-  - [ ] **(You)** Fastest-growing industry, from the shift-share (gray "Coming soon" card for now)
-- [x] Each finished card opens its finding on the Explore map, with its place's breakdown below (buttons under the picture, since the picture itself can't be clicked)
+**Code and notebooks**
+- [ ] Remove dead code and drafts (for example `src/fetch_photos.py` if photos stay out), and check every module has a one-line docstring
+- [ ] Notebooks: drop empty TODO and hint cells once answered, check each runs top to bottom, keep the **Answer:** cells
+- [ ] Decide whether the click-through test scripts go in the repo as `tests/`
+- [ ] Final `ruff` pass, and a check that no data files, secrets or personal notes are tracked
 
-### Phase 4: Polish (look and feel)
-- [x] Restyle as **tropical modern**: clean but distinctive, not a generic dashboard. A characterful grotesque font, a sun mark, solid color blocks from the flag used with restraint, matching map colors
-- [x] Light and dark versions (Streamlit's `[theme.light]` and `[theme.dark]`), switched from the app's settings menu; pick a softer background than pure white for light; for dark, a near-black blue (`#060a14`), darker than the old `#0b1220`
-- [x] Color-block cards: drawn inside the Overview picture (blue for bright, coral for trouble, white text), so no CSS is needed
-- [x] Place header: the place's silhouette, large and faint, behind its name and figures, with a small country map marking where it is (on Places and Explore)
-- [x] Phone layout: on narrow screens the Overview shows the map with numbered markers and the cards stacked below (a small CSS rule picks the version)
-- [x] Tour with drawings of the app and arrows instead of paragraphs of text
-- [ ] Photos from Wikipedia for each place, credited with author and licence (draft lookup in `src/fetch_photos.py`, not in the app yet)
-
-**Done when:** a first-time visitor gets the story from the Overview alone, and can open any place and compare it with others in two clicks.
+**Done when:** a stranger can open the repo, understand what the site shows and how to run it from the README alone, and every tracked file has a reason to be there.
 
 ## Progress
-| CP | What | Status | Branch / PR | Tests |
+| Stage | What | Status | Branch / PR | Tests |
 |---|---|---|---|---|
-| CP1 | First map | ✅ done | `main` | none in repo |
-| CP2 | One clean table | 🟡 in progress | `main` | checks inside `01_clean.ipynb` |
-| CP3 | The four views | 🟡 in progress: booming formula next | `main` | click-through script, not in repo |
-| CP4 | Explore and compare | 🟡 in progress: compare and breakdown done | `main` | click-through script, not in repo |
-| CP5 | 30-second test and sharing | 🟡 in progress: online, not yet tested on people | `main` | – |
-| CP6 | Redesign: foundations to polish | 🟡 in progress: all design done; income after inflation, shift-share and score are yours | `main` | click-through scripts, not in repo |
+| Done so far | Data, pages, look, sharing | ✅ done | `main` | checks in `01_clean.ipynb`; click-through scripts, not in repo |
+| Stage 1 | Ready now | ⬜ not started | – | – |
+| Stage 2 | Your analysis | 🟡 threshold done; 2×2 next | `main` | – |
+| Stage 3 | Story built on the analysis | ⬜ not started | – | – |
+| Stage 4 | Test and share | ⬜ not started | – | – |
+| Stage 5 | Clean up the repo for public viewing | ⬜ not started | – | – |
 
 ## Risks
 | Risk | Early sign | Fallback |
 |---|---|---|
-| Map shapes don't match the 117 places | Blank or double-counted areas in CP1 | Start with regions and add places gradually |
-| Boundary changes distort GDP per person | Extreme jumps, like Makati's +153% | Flag the place and leave it out of rankings |
-| "Richer" is misread as household wealth | Testers talk about salaries | Label it "GDP per person" and show poverty beside it |
+| The site waits on the analysis and the plan loops again | Stage 1 done, Stage 2 untouched for weeks | Ship Stage 1 with "Coming soon" chapters; do the 2×2 before anything else in Stage 2 |
+| Boundary changes distort GDP per person | Extreme jumps, like Makati's | Flag the place and leave it out of rankings |
+| Surprising official estimates (near-zero 2025 poverty) | A place jumps groups on one value | Keep the official value, flag it, keep it out of cards |
 | Small poverty changes are only survey noise | Wide error margins | Show "no clear change" |
 
 ## Open questions
-- What poverty rate counts as "low"? Suggested start: 10%.
 - For Part B: do the budget files separate formula transfers from other national money?
