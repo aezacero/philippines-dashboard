@@ -9,6 +9,79 @@ import pandas as pd
 METRO_MANILA = "PHL.013"
 # growth is measured from the last year before the pandemic
 GROWTH_START = 2019
+INCOME = ("average_income", "middle_income", "poorest_40_income")
+
+
+@dataclass(frozen=True)
+class Caveat:
+    """A known problem with some places' figures: shown wherever they appear, and kept out of the cards."""
+
+    places: tuple[str, ...]
+    # the measures it affects
+    measures: tuple[str, ...]
+    text: str
+
+
+CAVEATS = (
+    Caveat(
+        ("Aklan", "Ilocos Norte", "Nueva Ecija", "Pateros", "Zamboanga Sibugay"),
+        ("poverty_rate", *INCOME),
+        "PSA puts poverty here below 0.05% in 2025. That is the official figure, but a surprisingly sharp fall for "
+        "a survey, so this place's 2025 poverty and income figures are left out of the Overview's cards.",
+    ),
+    Caveat(
+        ("City of San Juan",),
+        ("poverty_rate",),
+        "PSA puts poverty here below 0.05% in every survey year; a small survey sample makes this hard to confirm.",
+    ),
+    Caveat(
+        ("City of Makati", "City of Taguig"),
+        ("gdp_per_person", "total_gdp", "population", "density"),
+        "Neighborhoods moved from Makati to Taguig, so population and GDP per person jump in 2020, and Taguig's "
+        "GDP in 2022. Changes across those years aren't comparable.",
+    ),
+    Caveat(
+        ("City of Makati", "Pasay City", "City of San Juan"),
+        ("gdp_per_person",),
+        "GDP per person looks very high because output is counted where people work, and many workers live "
+        "elsewhere.",
+    ),
+    Caveat(
+        ("Maguindanao del Norte",),
+        ("gdp_per_person",),
+        "PSA's GDP per person here uses a population 23% above the 2020 census, after the province split in two.",
+    ),
+    Caveat(("Basilan",), ("gdp_per_person",), "PSA's GDP per person here uses a population 13% below the 2024 census."),
+    Caveat(
+        ("City of Lapu-Lapu",),
+        ("gdp_per_person",),
+        "PSA's GDP per person here uses a population 11% above the 2024 census.",
+    ),
+    Caveat(
+        ("Batanes", "Biliran", "Camiguin", "Catanduanes", "Dinagat Islands", "Marinduque", "Romblon", "Southern Leyte"),
+        ("flood_risk",),
+        "Flood risk shows as 0%, likely because the flood map leaves out small islands, not because there is no risk.",
+    ),
+    Caveat(
+        ("City of Mandaluyong",),
+        INCOME,
+        "Average family income fell 28.5% in 2021 and recovered by 2023: the pandemic plus a small survey sample.",
+    ),
+)
+
+
+def caveats_for(places: list[str], measure: str | None = None) -> list[str]:
+    """The caveat texts for these places, for one measure or all of them, each once."""
+    return [
+        caveat.text
+        for caveat in CAVEATS
+        if set(places) & set(caveat.places) and (measure is None or measure in caveat.measures)
+    ]
+
+
+def flagged(measure: str) -> list[str]:
+    """Places with a caveat on this measure, which the cards skip."""
+    return [place for caveat in CAVEATS if measure in caveat.measures for place in caveat.places]
 
 
 def build_measures(interim: Path, places: pd.DataFrame) -> pd.DataFrame:
@@ -118,15 +191,16 @@ def find_bright_spots(measures: pd.DataFrame) -> list[Headline]:
     people_share = people.loc[people.index.isin(in_manila), last_census].sum() / people[last_census].sum() * 100
 
     real = wide["total_gdp"]
-    growth = yearly_growth(real, GROWTH_START, last_gdp).drop(in_manila, errors="ignore").sort_values(ascending=False)
+    growth = yearly_growth(real, GROWTH_START, last_gdp).drop([*in_manila, *flagged("total_gdp")], errors="ignore")
+    growth = growth.sort_values(ascending=False)
     country = yearly_growth(real.sum().to_frame().T, GROWTH_START, last_gdp).iloc[0]
 
     last_poverty = int(wide["poverty_rate"].columns.max())
     change, clear = poverty_change(wide, 2021, last_poverty)
-    falls = change[clear & (change < 0)].sort_values()
+    falls = change[clear & (change < 0)].drop(flagged("poverty_rate"), errors="ignore").sort_values()
 
     last_income = int(wide["poorest_40_income"].columns.max())
-    gap = income_gap(wide, 2021, last_income)
+    gap = income_gap(wide, 2021, last_income).drop(flagged("poorest_40_income"), errors="ignore")
 
     return [
         Headline(
@@ -181,21 +255,23 @@ def find_trouble_spots(measures: pd.DataFrame) -> list[Headline]:
 
     real = wide["total_gdp"]
     last_gdp = int(real.columns.max())
-    growth = yearly_growth(real, GROWTH_START, last_gdp).drop(in_manila, errors="ignore").sort_values()
+    growth = yearly_growth(real, GROWTH_START, last_gdp).drop([*in_manila, *flagged("total_gdp")], errors="ignore")
+    growth = growth.sort_values()
 
     rate = wide["poverty_rate"]
     last_poverty = int(rate.columns.max())
-    poorest = rate[last_poverty].sort_values(ascending=False)
+    poorest = rate[last_poverty].drop(flagged("poverty_rate"), errors="ignore").sort_values(ascending=False)
     change, clear = poverty_change(wide, 2021, last_poverty)
-    rises = change[change > 0].sort_values(ascending=False)
+    rises = change[change > 0].drop(flagged("poverty_rate"), errors="ignore").sort_values(ascending=False)
     clear_rises = rises[clear.reindex(rises.index, fill_value=False)]
 
     last_income = int(wide["poorest_40_income"].columns.max())
-    gap = income_gap(wide, 2021, last_income).sort_values()
+    gap = income_gap(wide, 2021, last_income).drop(flagged("poorest_40_income"), errors="ignore").sort_values()
 
     people = wide["population"]
     first_census, last_census = 2020, int(people.columns.max())
-    shrinking = (people[last_census] / people[first_census] - 1).mul(100).sort_values()
+    shrinking = (people[last_census] / people[first_census] - 1).mul(100).drop(flagged("population"), errors="ignore")
+    shrinking = shrinking.sort_values()
 
     rise_detail = (
         f"where poverty rose since 2021, though only {clear_rises.index[0]}'s rise "
@@ -269,7 +345,8 @@ def find_more_bright_spots(measures: pd.DataFrame) -> list[Headline]:
     last_gdp = int(real.columns.max())
     total = real[last_gdp].sum() / 1e9
     country = yearly_growth(real.sum().to_frame().T, GROWTH_START, last_gdp).iloc[0]
-    rich = wide["gdp_per_person"][last_gdp].drop(in_manila, errors="ignore").sort_values(ascending=False)
+    rich = wide["gdp_per_person"][last_gdp].drop([*in_manila, *flagged("gdp_per_person")], errors="ignore")
+    rich = rich.sort_values(ascending=False)
     return [
         Headline(
             label="The whole economy",
@@ -317,8 +394,9 @@ def find_more_trouble_spots(measures: pd.DataFrame, flood_risk: pd.DataFrame) ->
     """The Overview's other trouble cards, including one whose analysis is still to come."""
     wide = pivot_measures(measures)
     last_gdp = int(wide["gdp_per_person"].columns.max())
-    poorest = wide["gdp_per_person"][last_gdp].sort_values()
-    flood = flood_risk.set_index("place")["value"].sort_values(ascending=False)
+    poorest = wide["gdp_per_person"][last_gdp].drop(flagged("gdp_per_person"), errors="ignore").sort_values()
+    flood = flood_risk.set_index("place")["value"].drop(flagged("flood_risk"), errors="ignore")
+    flood = flood.sort_values(ascending=False)
     return [
         Headline(
             label="Lowest output per person",

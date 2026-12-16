@@ -35,6 +35,7 @@ from src.tables import (
     build_flood_risk,
     build_industries,
     build_measures,
+    caveats_for,
     find_bright_spots,
     find_more_bright_spots,
     find_more_trouble_spots,
@@ -151,8 +152,11 @@ def pick_on_map(places: pd.DataFrame, chosen: list[str], key: str, on_pick) -> N
     """A map to pick places from, hidden in an expander until it is needed."""
     with st.expander("Pick on the map", icon=":material/touch_app:"):
         st.caption("Click a place to pick it.")
+        # the map can't keep the reader's zoom between picks, so after a Metro Manila pick it opens there
+        codes = places.set_index("place")["map_code"]
+        in_manila = bool(chosen) and codes.get(chosen[-1], "").startswith(METRO_MANILA)
         st.plotly_chart(
-            draw_picker(places, load_shapes(), chosen),
+            draw_picker(places, load_shapes(), chosen, in_manila),
             key=key,
             config=NO_TOOLBAR,
             on_select=on_pick,
@@ -245,6 +249,13 @@ def highlight_clicked_bar(chart: str, key: str) -> None:
         st.session_state[key] = None if st.session_state.get(key) == place else place
 
 
+def highlight_clicked_shape(chart: str, key: str) -> None:
+    """Highlight the place clicked on the map; clicking it again removes the highlight."""
+    place = clicked_place(chart)
+    if place:
+        st.session_state[key] = None if st.session_state.get(key) == place else place
+
+
 def describe_place(layer: Layer, ranked: pd.DataFrame, place: str, highest: bool) -> str:
     """One line with a place's value, and its rank among the ranked places."""
     rows = layer.data.set_index("place")
@@ -277,11 +288,14 @@ def show_map(
             # Metro Manila's cities are a few pixels wide at country scale
             metro_manila = st.toggle("Zoom to Metro Manila", key=f"{prefix}_metro_manila", width="content")
         map_code = map_codes.get(highlight)
+        map_chart = f"{prefix}_map"
         st.plotly_chart(
             draw_industry_map(data, shapes, layer.groups, map_code, metro_manila)
             if layer.groups
             else draw_map(data, shapes, measure, map_code, metro_manila),
-            key=f"{prefix}_map",
+            key=map_chart,
+            on_select=lambda: highlight_clicked_shape(map_chart, highlight_key),
+            selection_mode="points",
             alt=f"Map of {layer.title}" + (f", with {highlight} highlighted" if highlight else ""),
         )
 
@@ -536,6 +550,7 @@ def show_profile(place: str, tables: dict, key: str, prefix: str) -> None:
     st.caption(
         ":material/construction: Incomes are shown before inflation until the figures after inflation are ready."
     )
+    show_caveats([place])
 
     flood = tables["flood_risk"].set_index("place")["value"]
     if place in flood.index:
@@ -573,7 +588,8 @@ def show_profile(place: str, tables: dict, key: str, prefix: str) -> None:
     with compare_column:
         compare_key = key if key in PROFILE_FORMATS else "gdp_per_person"
         measure = MEASURES[compare_key]
-        st.markdown(f"**{measure.name} over time**")
+        years = measures.loc[measures["measure"] == compare_key, "year"]
+        st.markdown(f"**{measure.name}, {years.min()}–{years.max()}**")
         others = st.multiselect(
             "Compare with",
             sorted(set(places["place"]) - {place}),
@@ -601,6 +617,12 @@ def show_profile(place: str, tables: dict, key: str, prefix: str) -> None:
                 config=NO_TOOLBAR,
                 alt=f"Changes in {measure.name} in {', '.join(chosen)}",
             )
+
+
+def show_caveats(places: list[str], measure: str | None = None) -> None:
+    """A warning line for each known data problem in these places' figures."""
+    for text in caveats_for(places, measure):
+        st.caption(f":material/warning: {text}")
 
 
 def show_card_on_map(headline: Headline) -> None:

@@ -62,10 +62,16 @@ tables = load_tables()
 
 st.title("Mapping Philippine :yellow[Progress]")
 with st.container(horizontal=True, vertical_alignment="center"):
-    st.caption("Where the country is growing, and where it's falling behind, beyond Manila and Cebu.")
+    st.subheader("Which places in the Philippines are progressing, and which are falling behind?")
     if st.button("New here? Take the tour", icon=":material/school:", type="tertiary", key="tutorial_open"):
         st.session_state["tutorial_step"] = 0
         show_tutorial()
+
+# TODO: replace with the intention sentence and subtitle once written
+st.markdown(
+    "A first look at the 117 provinces and cities, built from official statistics: how their economies grew, "
+    "whether poverty fell, and how they compare with the country as a whole."
+)
 
 # set through session state rather than default=, because other pages can pick the mode too
 st.session_state.setdefault("mode", "Bright spots")

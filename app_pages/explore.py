@@ -67,7 +67,7 @@ place = show_map(
     load_shapes(),
     prefix="map",
     highlight_key="map_highlight",
-    highest=st.session_state.get("ranking_highest", True),
+    highest=st.session_state.pop("ranking_highest", True),
 )
 if place:
     show_profile(place, tables, key, prefix="map")

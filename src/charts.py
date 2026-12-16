@@ -288,10 +288,16 @@ def draw_industry_map(
     return finish_map(fig, shapes, highlight, metro_manila)
 
 
+# Metro Manila's cities are a few pixels wide at country scale, so maps can open on this view instead
+METRO_MANILA_VIEW = {"center": {"lat": 14.58, "lon": 121.03}, "zoom": 9.4}
+# the picker is shorter than the main map, so it starts a little further out
+COUNTRY_VIEW = {"center": {"lat": 12.3, "lon": 122.5}, "zoom": 4.4}
+
+
 def color_places(data: pd.DataFrame, shapes: dict, metro_manila: bool = False, **options) -> go.Figure:
     """A map of the places, colored by the column color_value, showing the whole country or Metro Manila."""
     view = (
-        {"center": {"lat": 14.58, "lon": 121.03}, "zoom": 9.4}
+        METRO_MANILA_VIEW
         if metro_manila
         else {
             "center": {"lat": 12.3, "lon": 122.5},
@@ -312,8 +318,8 @@ def color_places(data: pd.DataFrame, shapes: dict, metro_manila: bool = False, *
     return fig.update_traces(marker_line={"width": 0.5, "color": "#ffffff"})
 
 
-def draw_picker(places: pd.DataFrame, shapes: dict, chosen: list[str]) -> go.Figure:
-    """A plain map to click places on; places already chosen are blue."""
+def draw_picker(places: pd.DataFrame, shapes: dict, chosen: list[str], metro_manila: bool = False) -> go.Figure:
+    """A plain map to click places on; places already chosen are blue. Opens on Metro Manila if asked."""
     is_chosen = places["place"].isin(chosen)
     fig = go.Figure(
         go.Choroplethmap(
@@ -336,11 +342,11 @@ def draw_picker(places: pd.DataFrame, shapes: dict, chosen: list[str]) -> go.Fig
         )
     )
     return fig.update_layout(
-        map={"style": "carto-voyager", "center": {"lat": 12.3, "lon": 122.5}, "zoom": 4.4},
+        map={"style": "carto-voyager", **(METRO_MANILA_VIEW if metro_manila else COUNTRY_VIEW)},
         margin={"l": 0, "r": 0, "t": 0, "b": 0},
         height=520,
         showlegend=False,
-        uirevision="picker",
+        uirevision="metro_manila" if metro_manila else "country",
     )
 
 
@@ -376,6 +382,8 @@ def add_highlight(fig: go.Figure, shapes: dict, map_code: str | None) -> None:
     if features:
         # the chosen place keeps its full color
         fig.data[0].marker.opacity = [1 if code == map_code else 0.35 for code in fig.data[0].locations]
+    # a clicked place looks like a highlighted one, so the click and the redraw agree
+    fig.data[0].update(selected={"marker": {"opacity": 1}}, unselected={"marker": {"opacity": 0.35}})
 
     # with no place chosen both layers stay but are empty: adding layers later would reload the whole map
     fig.add_choroplethmap(

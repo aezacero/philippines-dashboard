@@ -6,6 +6,7 @@ from src.ui import (
     load_tables,
     pick_on_map,
     remember_places,
+    show_caveats,
 )
 
 tables = load_tables()
@@ -49,3 +50,4 @@ st.caption(
     "when the gap is within the margin of error. Family income is before inflation, and flood risk covers the "
     "whole province."
 )
+show_caveats(chosen)
