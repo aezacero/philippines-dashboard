@@ -76,9 +76,9 @@ All **(You)**, in notebooks; each piece unlocks part of Stage 3.
 - [x] National benchmarks: GDP per person growth (sum of the 117 places) and the poverty fall (PSA's "PHILIPPINES" row)
 - [x] **The 2×2:** each place's group and distance from the lines
 - [x] Progress index (0–100)
-- [ ] Population vs output per person: how much GDP growth came from more people
+- [x] Population vs output per person: how much GDP growth came from more people (`notebooks/05_progress.ipynb`)
 - [ ] Catch-up: did poorer places grow faster?
-- [ ] Shift-share: what each industry added or took away
+- [x] Shift-share: what each industry added or took away, with a standout industry per place; use it in "why" lines only where the local effect is positive (`notebooks/05_progress.ipynb`)
 - [ ] Family income after inflation (hint cell in `01_clean`)
 - [ ] One "did you know" per chapter
 
@@ -121,7 +121,7 @@ Quick wins anytime; the final docs pass after Stage 3.
 |---|---|---|
 | Done so far | Data, pages, look, sharing | ✅ |
 | 1 | Ready now | 🟡 site done; (You) final intention sentence and boundary decisions left |
-| 2 | Your analysis | 🟡 threshold, benchmarks, 2×2 and index done; growth split next |
+| 2 | Your analysis | 🟡 threshold, benchmarks, 2×2, index, growth split and shift-share done; catch-up next |
 | 3 | Story built on the analysis | ⬜ |
 | 4 | Test and share | ⬜ |
 | 5 | Repo clean-up | ⬜ |
