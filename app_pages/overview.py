@@ -67,7 +67,7 @@ with st.container(horizontal=True, vertical_alignment="center"):
         st.session_state["tutorial_step"] = 0
         show_tutorial()
 
-# TODO: replace with the intention sentence and subtitle once written
+# TODO: stand-in intro; replace with the final intention sentence and subtitle
 st.markdown(
     "A first look at the 117 provinces and cities, built from official statistics: how their economies grew, "
     "whether poverty fell, and how they compare with the country as a whole."

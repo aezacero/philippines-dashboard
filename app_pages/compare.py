@@ -42,12 +42,11 @@ pick_on_map(tables["places"], chosen, "compare_picker", add_clicked)
 
 if len(chosen) < 2:
     st.info("Pick at least two places to compare them.", icon=":material/compare_arrows:")
-    st.stop()
-
-st.table(build_comparison(tables, chosen), alt=f"Figures for {', '.join(chosen)} side by side")
-st.caption(
-    "Green marks the best place in each row, except for crowding, which is neither good nor bad, and for poverty "
-    "when the gap is within the margin of error. Family income is before inflation, and flood risk covers the "
-    "whole province."
-)
-show_caveats(chosen)
+else:
+    st.table(build_comparison(tables, chosen), alt=f"Figures for {', '.join(chosen)} side by side")
+    st.caption(
+        "Green marks the best place in each row, except for crowding, which is neither good nor bad, and for poverty "
+        "when the gap is within the margin of error. Family income is before inflation, and flood risk covers the "
+        "whole province."
+    )
+    show_caveats(chosen)

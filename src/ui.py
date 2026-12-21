@@ -29,13 +29,13 @@ from src.charts import (
 )
 from src.overview_map import Outline, build_outline, draw_locator, draw_silhouette
 from src.tables import (
+    CAVEATS,
     GROWTH_START,
     METRO_MANILA,
     Headline,
     build_flood_risk,
     build_industries,
     build_measures,
-    caveats_for,
     find_bright_spots,
     find_more_bright_spots,
     find_more_trouble_spots,
@@ -620,9 +620,12 @@ def show_profile(place: str, tables: dict, key: str, prefix: str) -> None:
 
 
 def show_caveats(places: list[str], measure: str | None = None) -> None:
-    """A warning line for each known data problem in these places' figures."""
-    for text in caveats_for(places, measure):
-        st.caption(f":material/warning: {text}")
+    """A warning line for each known data problem in these places' figures, naming the places when there are several."""
+    for caveat in CAVEATS:
+        named = [place for place in places if place in caveat.places]
+        if named and (measure is None or measure in caveat.measures):
+            names = f"**{', '.join(named)}:** " if len(places) > 1 else ""
+            st.caption(f":material/warning: {names}{caveat.text}")
 
 
 def show_card_on_map(headline: Headline) -> None:

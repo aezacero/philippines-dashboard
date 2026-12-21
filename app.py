@@ -1,5 +1,6 @@
 import streamlit as st
 
+from src.story import callout_styles, sources_line
 from src.ui import check_data
 
 st.set_page_config(page_title="Mapping Philippine Progress", page_icon="🇵🇭", layout="wide")
@@ -28,4 +29,6 @@ page = st.navigation(
     },
     position="top",
 )
+callout_styles()
 page.run()
+sources_line()

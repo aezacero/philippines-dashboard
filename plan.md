@@ -23,13 +23,13 @@ A story site, *Mapping Philippine Progress*, answering one question: **which pla
 |---|---|---|
 | Story first ("The story": Overview, chapters), tools second ("Explore yourself": Explore, Places, Compare) | Readers asked for a message and a flow | Only tools, findings spread evenly |
 | **Progressing = a 2×2.** Axes: GDP per person growth since 2019, and poverty fall in points 2021–2025, each against the national rate. Groups: inclusive progress, growth without inclusion, inclusive but slow, falling behind; ranked by distance from the lines | Two yes/no questions anyone can check; keeps growth without inclusion visible | One weighted score: weights can't be defended |
-| Progress index 0–100 (average percentile on the two axes) as a secondary number | A "ranks 37th of 117" hook that agrees with the groups | A separate score |
+| A progress index (0–100, the average of each place's percentile on the two axes) as a secondary number, ranked out of 108 (flagged places and those without poverty data left out); already-low places with no clear rise count as matching the national poverty fall | Gives a "ranks 37th of 108" hook without contradicting the groups; without the already-low rule, Baguio (inclusive progress) scored 26 | A separate score with its own measures; leaving already-low places out (a third of the map, mostly the best-known places, unranked) |
 | National rate as the benchmark | "Faster than the country" is easy to read | Median of the 117 places |
-| "Consistently" = above the national rate in at least 4 of 6 yearly rates (2019–2025) | 2020 scrambles everything | Every year |
+| "Consistently" = GDP per person growth above the national rate in at least 3 of the 5 years from 2021 to 2025 (`notebooks/05_progress.ipynb`) | 2020 is a free pass: 65% of places beat the country because Metro Manila collapsed, against about 50% in other years. A majority of the normal years keeps one lucky year or one bad year from deciding it; every place that passed 4 of 6 still passes | No rule (one big year carries the average); every year (6 places pass); 4 of 6 including 2020; 3 in a row (one dip resets the streak); 3 of any 5-year window and 2 of any 3 (each extra window is another chance to pass; 2 of 3 is close to a coin toss); the last 3 years (that is chapter 2's momentum) |
 | Poverty fall in points; at or below 9% is "already low" | Points read naturally; 9% is the 2028 national target, below it there is little room to fall (`04_threshold`) | Share fallen; a 2% or 10% cut-off |
 | A poverty change inside the 95% margin = "no clear change" | Poverty comes from a survey | Count every change |
 | GDP from 2019, poverty from 2021; 2018 poverty as context only | Skips the 2021 rebound; every poverty change can be tested | One window for both |
-| Momentum = growth in the last two years against the average since 2019 | Past growth predicted later growth poorly | A forecast |
+| Momentum = GDP per person growth in 2023–2025 against 2021–2023, minus the country's own change (`notebooks/05_progress.ipynb`); shown next to 2021–2023 growth | Past growth predicted later growth poorly in the EDA. Both windows come after COVID: against 2019–2025, momentum mostly measured the 2020 crash (−0.81 with the 2019–2021 drop) and repeated chapter 1 (−0.59 with long-run growth); now 0.18. Fast rebounders cooling down still look like slowing, hence 2021–2023 growth beside it. Makati, Taguig and the five 2025 "*" poverty places are left out of the ranking (`src/momentum.py`) | A forecast; the average since 2019 (mostly COVID bounce back); a ratio (blows up near zero growth) |
 | Reasons from the data: industry mix (shift-share), population vs output per person, starting point; hand-written notes for headline places only. Say "driving", not "causing" | The data shows what moved with the change, not cause | Investment and policy: no data by place |
 | Known data problems live in one list (`CAVEATS` in `src/tables.py`): noted on Places and Compare, listed on Sources, kept out of the cards | One place to add a caveat | Notes scattered by hand |
 | Poor = % below the poverty line; crowded = people per km² | Official, with margins / published by PSA | GDP per person; "overpopulated" |
@@ -50,19 +50,19 @@ A story site, *Mapping Philippine Progress*, answering one question: **which pla
 Nothing here waits on the analysis.
 
 **Site**
-- [x] Overview intro: title, headline question, stand-in intention sentence
+- [x] Overview intro: title, headline question, stand-in intention sentence (TODO: replace with the final one)
 - [x] Menu groups: The story, Explore yourself, About
 - [x] Chapter 1 and 2 pages with "Coming soon"
 - [x] Titles, units and years on every chart
 - [x] Data caveats flagged where they appear; flagged places kept out of cards
-- [ ] Callouts: big headline number, pull quotes, takeaway line above charts
-- [ ] Sources line at the bottom of every page
+- [x] Callouts: big headline number, pull quotes, takeaway line above charts (`src/story.py`)
+- [x] Sources line at the bottom of every page
 - [x] Check picker clicks on the live app (fixed: Explore map clicks, ranking reset, picker opens on Metro Manila; phone layout not checked)
 - [x] Wikipedia photo for each place, credited (`src/fetch_photos.py` → `data/interim/photos.csv`; some author names need tidying)
 
 **Chapter 2**
-- [ ] **(You)** Momentum formula in a notebook
-- [ ] Chapter 2 page built from it
+- [x] **(You)** Momentum formula in a notebook: growth in 2023–2025 against 2021–2023 (`notebooks/05_progress.ipynb`)
+- [x] Chapter 2 page built from it (`src/momentum.py`, `app_pages/momentum.py`; intro and takeaway are placeholders)
 
 **Data and words**
 - [x] Values checked against PSA's website (poverty: Aklan, Ilocos Norte, Zamboanga Sibugay; GDP Iloilo 2023, GDP per person Cavite 2022, population Pampanga 2020, manufacturing share Laguna 2023, income Makati 2025)
@@ -73,9 +73,9 @@ Nothing here waits on the analysis.
 
 ## Stage 2 — Your analysis (L)
 All **(You)**, in notebooks; each piece unlocks part of Stage 3.
-- [ ] National benchmarks: GDP per person growth (sum of the 117 places) and the poverty fall (PSA's "PHILIPPINES" row)
-- [ ] **The 2×2:** each place's group and distance from the lines
-- [ ] Progress index (0–100)
+- [x] National benchmarks: GDP per person growth (sum of the 117 places) and the poverty fall (PSA's "PHILIPPINES" row)
+- [x] **The 2×2:** each place's group and distance from the lines
+- [x] Progress index (0–100)
 - [ ] Population vs output per person: how much GDP growth came from more people
 - [ ] Catch-up: did poorer places grow faster?
 - [ ] Shift-share: what each industry added or took away
@@ -120,8 +120,8 @@ Quick wins anytime; the final docs pass after Stage 3.
 | Stage | What | Status |
 |---|---|---|
 | Done so far | Data, pages, look, sharing | ✅ |
-| 1 | Ready now | 🟡 callouts, sources line and chapter 2 left |
-| 2 | Your analysis | 🟡 threshold done; momentum and 2×2 next |
+| 1 | Ready now | 🟡 site done; (You) final intention sentence and boundary decisions left |
+| 2 | Your analysis | 🟡 threshold, benchmarks, 2×2 and index done; growth split next |
 | 3 | Story built on the analysis | ⬜ |
 | 4 | Test and share | ⬜ |
 | 5 | Repo clean-up | ⬜ |

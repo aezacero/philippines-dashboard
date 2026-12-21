@@ -11,10 +11,16 @@ Newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - One list of known data problems (`CAVEATS` in `src/tables.py`), shown as warnings on Places and Compare and listed on Sources.
 - A Wikipedia photo on each place's page, with author, licence and links (`src/fetch_photos.py`, `data/interim/photos.csv`).
 - `notebooks/04_threshold.ipynb`: when is poverty "already low"? (chosen: 9%).
+- `notebooks/05_progress.ipynb`: national benchmarks, the 2×2 groups, the progress index and momentum.
+- Chapter 2 ranks 110 places by momentum (GDP per person growth in 2023–2025 against 2021–2023, minus the country's change of −1.5 points), next to their 2021–2023 growth; Makati, Taguig and the five 2025 "*" poverty places are left out.
+- Story callouts for any page: a big headline number, a pull quote, a takeaway line and a "Story text to come" box (`src/story.py`).
+- A sources line, with a link to Sources and data issues, at the bottom of every page.
 
 ### Changed
 - Cards skip places with a data caveat: "Poorest families caught up" now names Tacloban (86 of 109 places) instead of Zamboanga Sibugay.
 - Charts over time show their years in the title.
+- Data caveat lines name their place when several places are shown (Compare, chapter 2).
+- Chapter 2's definition now matches the momentum formula (2023–2025 against 2021–2023).
 - `plan.md` reorganised into stages; working notes shortened.
 
 ### Fixed
