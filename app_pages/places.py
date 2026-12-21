@@ -1,6 +1,16 @@
+import pandas as pd
 import streamlit as st
 
-from src.ui import clicked_place, load_tables, pick_on_map, remember_place, show_profile
+from src.ui import (
+    INTERIM,
+    clicked_place,
+    load_tables,
+    pick_on_map,
+    remember_place,
+    show_profile,
+)
+
+PHOTOS = INTERIM / "photos.csv"
 
 tables = load_tables()
 places = tables["places"]
@@ -9,6 +19,30 @@ st.title("Places")
 st.caption("Everything about one province or city, ranked against the others.")
 
 ALL = "All regions"
+
+
+@st.cache_data
+def read_photos(modified: float) -> pd.DataFrame:
+    """Photo links and credits by place; the file's change time makes the cache reload a new run of fetch_photos."""
+    return pd.read_csv(PHOTOS).dropna(subset=["image_url"]).set_index("place")
+
+
+def show_photo(place: str) -> None:
+    """The place's Wikipedia photo with its author and licence, or nothing when there is none."""
+    if not PHOTOS.exists():
+        return
+    photos = read_photos(PHOTOS.stat().st_mtime)
+    if place not in photos.index:
+        return
+    photo = photos.loc[place]
+    st.image(
+        photo["image_url"],
+        caption=f"Photo: {photo['author']}, {photo['licence']}, via Wikimedia Commons",
+        width=640,
+        alt=f"Photo of {place}",
+    )
+    licence = f"[{photo['licence']}]({photo['licence_url']})" if pd.notna(photo["licence_url"]) else photo["licence"]
+    st.caption(f"[Photo page on Wikimedia Commons]({photo['file_page']}) · Licence: {licence}")
 
 
 def pick_clicked() -> None:
@@ -35,5 +69,7 @@ with st.container(horizontal=True):
     )
 
 pick_on_map(places, [place], "places_picker", pick_clicked)
+
+show_photo(place)
 
 show_profile(place, tables, "gdp_per_person", prefix="places")

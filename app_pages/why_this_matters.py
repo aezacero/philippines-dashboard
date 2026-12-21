@@ -24,7 +24,7 @@ st.subheader("Which places are getting better?")
 st.markdown(
     """
 **So far:** Iligan, Guimaras and Puerto Princesa grew fastest after inflation since 2019, while Basilan, Sulu and
-Zamboanga Sibugay had the biggest drops in poverty since 2021.
+Davao Occidental had the biggest drops in poverty since 2021.
 
 *To dig into: what's driving them?*
 """

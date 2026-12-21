@@ -5,6 +5,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from plotly.colors import hex_to_rgb, sample_colorscale
+from plotly.subplots import make_subplots
 from shapely.geometry import shape
 
 
@@ -288,10 +289,16 @@ def draw_industry_map(
     return finish_map(fig, shapes, highlight, metro_manila)
 
 
+# Metro Manila's cities are a few pixels wide at country scale, so maps can open on this view instead
+METRO_MANILA_VIEW = {"center": {"lat": 14.58, "lon": 121.03}, "zoom": 9.4}
+# the picker is shorter than the main map, so it starts a little further out
+COUNTRY_VIEW = {"center": {"lat": 12.3, "lon": 122.5}, "zoom": 4.4}
+
+
 def color_places(data: pd.DataFrame, shapes: dict, metro_manila: bool = False, **options) -> go.Figure:
     """A map of the places, colored by the column color_value, showing the whole country or Metro Manila."""
     view = (
-        {"center": {"lat": 14.58, "lon": 121.03}, "zoom": 9.4}
+        METRO_MANILA_VIEW
         if metro_manila
         else {
             "center": {"lat": 12.3, "lon": 122.5},
@@ -312,8 +319,8 @@ def color_places(data: pd.DataFrame, shapes: dict, metro_manila: bool = False, *
     return fig.update_traces(marker_line={"width": 0.5, "color": "#ffffff"})
 
 
-def draw_picker(places: pd.DataFrame, shapes: dict, chosen: list[str]) -> go.Figure:
-    """A plain map to click places on; places already chosen are blue."""
+def draw_picker(places: pd.DataFrame, shapes: dict, chosen: list[str], metro_manila: bool = False) -> go.Figure:
+    """A plain map to click places on; places already chosen are blue. Opens on Metro Manila if asked."""
     is_chosen = places["place"].isin(chosen)
     fig = go.Figure(
         go.Choroplethmap(
@@ -336,11 +343,11 @@ def draw_picker(places: pd.DataFrame, shapes: dict, chosen: list[str]) -> go.Fig
         )
     )
     return fig.update_layout(
-        map={"style": "carto-voyager", "center": {"lat": 12.3, "lon": 122.5}, "zoom": 4.4},
+        map={"style": "carto-voyager", **(METRO_MANILA_VIEW if metro_manila else COUNTRY_VIEW)},
         margin={"l": 0, "r": 0, "t": 0, "b": 0},
         height=520,
         showlegend=False,
-        uirevision="picker",
+        uirevision="metro_manila" if metro_manila else "country",
     )
 
 
@@ -376,6 +383,8 @@ def add_highlight(fig: go.Figure, shapes: dict, map_code: str | None) -> None:
     if features:
         # the chosen place keeps its full color
         fig.data[0].marker.opacity = [1 if code == map_code else 0.35 for code in fig.data[0].locations]
+    # a clicked place looks like a highlighted one, so the click and the redraw agree
+    fig.data[0].update(selected={"marker": {"opacity": 1}}, unselected={"marker": {"opacity": 0.35}})
 
     # with no place chosen both layers stay but are empty: adding layers later would reload the whole map
     fig.add_choroplethmap(
@@ -604,4 +613,57 @@ def style_time_chart(fig: go.Figure, years: list, y_title: str) -> go.Figure:
             "x": 0,
         },
         margin={"l": 0, "r": 0, "t": 10, "b": 0},
+    )
+
+
+def draw_momentum(ranked: pd.DataFrame, country_early: float) -> go.Figure:
+    """Momentum per place next to its 2021–2023 growth, so a fast rebound cooling down reads as such."""
+    fig = make_subplots(
+        rows=1,
+        cols=2,
+        shared_yaxes=True,
+        horizontal_spacing=0.08,
+        subplot_titles=("Momentum (points, against the country)", "Growth a year, 2021–2023 (%), country dashed"),
+    )
+    # blue for speeding up, orange for slowing, from the growth map's ends
+    colors = [GROWTH_COLORS[-1] if value >= 0 else GROWTH_COLORS[0] for value in ranked["momentum"]]
+    fig.add_bar(
+        x=ranked["momentum"],
+        y=ranked["place"],
+        orientation="h",
+        marker_color=colors,
+        text=ranked["momentum"].map("{:+.1f}".format),
+        textposition="outside",
+        cliponaxis=False,
+        hovertemplate="<b>%{y}</b><br>Momentum: %{x:+.1f} points<extra></extra>",
+        row=1,
+        col=1,
+    )
+    fig.add_bar(
+        x=ranked["early"],
+        y=ranked["place"],
+        orientation="h",
+        marker_color="#8a94a8",
+        text=ranked["early"].map("{:.1f}%".format),
+        textposition="outside",
+        cliponaxis=False,
+        hovertemplate="<b>%{y}</b><br>2021–2023: %{x:.1f}% a year<extra></extra>",
+        row=1,
+        col=2,
+    )
+    fig.add_vline(x=0, line_width=1, line_color="#8a94a8", row=1, col=1)
+    # sun yellow, so the country line stands out from the gray bars on both backgrounds
+    fig.add_vline(x=country_early, line_width=2, line_dash="dash", line_color=PLACE_COLORS[2], row=1, col=2)
+    # room for the labels outside the bars on both sides
+    for col, values in ((1, ranked["momentum"]), (2, ranked["early"])):
+        low, high = min(values.min(), 0), max(values.max(), 0)
+        room = ((high - low) or 1) * 0.25
+        fig.update_xaxes(range=[low - room if low < 0 else 0, high + room], zeroline=False, row=1, col=col)
+    fig.update_yaxes(autorange="reversed", title=None)
+    fig.update_annotations(font_size=13)
+    return fig.update_layout(
+        showlegend=False,
+        height=max(320, 34 * len(ranked) + 80),
+        margin={"l": 0, "r": 0, "t": 40, "b": 0},
+        bargap=0.35,
     )

@@ -1,86 +1,74 @@
 # Changelog
 
-Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased] — CP6 redesign
+## [Unreleased] — Stage 1
 
 ### Added
-- Places page: pick a region, then a place, and see its full breakdown.
-- Compare page: up to 3 places side by side, with the best value in each row in green.
-- Each place's region in `places.csv` and in the breakdown header.
-- PSA's yearly consumer price index (`prices.csv`) in `src/download_psa.py`, which can now ask PSA for only some values of a table.
-- Overview drawn as one picture: the country in the middle, cards on both sides and a line from each card to its place. Bright spots has 8 cards (new: the whole economy, ₱23.2 trillion, and Baguio as the richest place beyond Manila); Trouble spots has 8 (new: Sulu with the lowest output per person, and Manila as the most exposed to floods).
-- Gray "Coming soon" cards for the all-round score and the fastest-growing industry, and notes in each breakdown for what drove growth and income after inflation.
-- Explore page with the full map and its controls; the Overview's cards and the links on Why this matters open it.
-- "Pick on the map" drop-down on Places and Compare: click a place to open it or add it.
-- Phone version of the Overview: numbered markers on the map, the matching cards below it.
-- Each place's breakdown opens with its silhouette, large and faint, behind its name and figures, and a small country map marking where it is.
+- Menu groups: "The story" (Overview, 1. Who is progressing, 2. Who has momentum), "Explore yourself" (Explore, Places, Compare), "About".
+- Chapter pages for progressing and momentum, with their definitions and "Coming soon".
+- Overview opens with the headline question and a short intro.
+- One list of known data problems (`CAVEATS` in `src/tables.py`), shown as warnings on Places and Compare and listed on Sources.
+- A Wikipedia photo on each place's page, with author, licence and links (`src/fetch_photos.py`, `data/interim/photos.csv`).
+- `notebooks/04_threshold.ipynb`: when is poverty "already low"? (chosen: 9%).
+- `notebooks/05_progress.ipynb`: national benchmarks, the 2×2 groups, the progress index and momentum.
+- Chapter 2 ranks 110 places by momentum (GDP per person growth in 2023–2025 against 2021–2023, minus the country's change of −1.5 points), next to their 2021–2023 growth; Makati, Taguig and the five 2025 "*" poverty places are left out.
+- Story callouts for any page: a big headline number, a pull quote, a takeaway line and a "Story text to come" box (`src/story.py`).
+- A sources line, with a link to Sources and data issues, at the bottom of every page.
 
 ### Changed
-- New look, *tropical modern*: Bricolage Grotesque headings, Plus Jakarta Sans text, pill buttons, a sun logo and "Progress" in sun yellow.
-- Light (warm sand) and dark (near-black blue) versions, switched from the app's settings menu.
-- Comparison and chart colors chosen to read on both backgrounds; the country is gray in industry charts.
-- The place chosen on one page carries over to the others.
-- Growth since 2019 is one setting (`GROWTH_START`) used by the cards and the Compare page.
-- The tour now walks through the Overview, Explore, Places and Compare, each step a one-line tip and a drawing of the app with arrows.
-- Cards no longer list the runners-up ("Next: …").
-- Big numbers are a little smaller (and smaller still on phones), so values like ₱234,308 are no longer cut off.
-- Text across the site rewritten so each note is one complete sentence instead of two clipped ones, and the About page's how-to now covers the new pages.
+- Cards skip places with a data caveat: "Poorest families caught up" now names Tacloban (86 of 109 places) instead of Zamboanga Sibugay.
+- Charts over time show their years in the title.
+- Data caveat lines name their place when several places are shown (Compare, chapter 2).
+- Chapter 2's definition now matches the momentum formula (2023–2025 against 2021–2023).
+- `plan.md` reorganised into stages; working notes shortened.
 
 ### Fixed
-- Poverty shown as 0% for places PSA marks "*": it now reads "<0.05%", and its change is not computed.
+- Clicking a place on the Explore map now highlights it and opens its breakdown.
+- Explore opened from the menu shows the highest values again, not the last card's "lowest".
+- The pick-on-map picker opens on Metro Manila after a Metro Manila pick, instead of zooming back out each time.
 
-## [Unreleased] — CP3 to CP5
+## Redesign — 2026-12-13
 
 ### Added
-- "Zoom to Metro Manila" switch above the map.
-- Tutorial pop-up in four steps, opened from "New here? Take the tour" under the title.
-- Dashed national line in the GDP per person chart over time.
-- Note under the GDP per person ranking that business districts like Makati look high because many workers live elsewhere.
-- "See full breakdown" link next to the highlighted place.
-- Public GitHub repo and a live app on Streamlit Community Cloud, named *Mapping Philippine Progress*.
-- Overview page with a Bright spots / Trouble spots switch:
-  - Bright spots (blue): Metro Manila's 31% of GDP, Iligan as the fastest-growing economy (6.0% a year since 2019), Basilan's 37-point drop in poverty, and the 90 of 115 places where the poorest families caught up.
-  - Trouble spots (orange): Palawan's shrinking economy, Camarines Sur as the poorest place, 7 places where poverty rose, 25 places where the poorest families fell behind, and Dinagat Islands losing people.
-  - Each card sets the map below to its layer, years and place.
-- Map layers for poverty up to 2025, the poorest 40%'s income and middle families' income.
-- Place breakdown: latest figures with their change, rank among cities or provinces (for example "Highest of 82 provinces"), industries next to the national mix, and a chart comparing up to three other places.
-- About this project, Why this matters, and Sources and data issues pages.
-- `notebooks/01_clean.ipynb`: loads, checks and saves tidy tables to `data/interim/`, including poverty 2018–2025 with error margins and family income by tenth of families.
-- `notebooks/02_eda.ipynb`: questions and answers read from `data/interim/`.
-- `README.md` with what the app shows, the data sources and how to run it.
+- Overview drawn as one picture: the country in the middle, 8 bright and 8 trouble cards linked to their places by lines (new: the ₱23.2 trillion economy, Baguio, Sulu, Manila's flood exposure). Phone version with numbered markers.
+- Explore page with the full map; cards and Why this matters links open it.
+- Places (pick a region, then a place) and Compare (up to 3 side by side, best in green), both with "Pick on the map".
+- Breakdown header with the place's silhouette, region and a small locator map.
+- "Coming soon" cards and notes for the all-round score, fastest-growing industry, what drove growth and income after inflation.
+- PSA consumer price index (`prices.csv`); `src/download_psa.py` can request part of a table.
 
 ### Changed
-- GDP per person map in one blue from light to dark, instead of red to blue to gold.
-- A ranking bar more than 3 times the next one is cut short, with its full value printed.
-- Charts over time start at zero.
-- Income changes in the breakdown say "before inflation".
-- Poverty card reads "Poverty down 37 points"; flood risk for Metro Manila cities says "this part of Metro Manila"; crowding shows as "14.6k/km²".
-- Less space above the title, so the cards show without scrolling on a laptop.
-- The app reads the cleaned tables in `data/interim/`; `src/prepare_data.py` now only matters for the map shapes.
-- Code split into `app.py` (navigation), `app_pages/` (one file per page), `src/ui.py` (map, ranking and breakdown) and `src/tables.py` (findings and ranks).
-- Map controls sit in one row above the map instead of in a sidebar.
-- A drop in poverty only counts as clear in the findings when it is larger than PSA's margin of error.
-- Makati and Taguig's growth is left blank across 2020 for GDP and across 2025 for family income, when their boundaries change.
-- Sources, method and data issues rewritten as short plain lines.
-- `02_maps.ipynb` renamed to `03_maps.ipynb`.
+- *Tropical modern* look in light and dark: new fonts, pill buttons, a sun logo, "Progress" in yellow; chart colors readable on both.
+- The chosen place carries across pages; growth since 2019 is one setting (`GROWTH_START`).
+- Tour covers Overview, Explore, Places and Compare, one tip and drawing per step.
+- Cards drop the runners-up; big numbers smaller so values aren't cut off; text rewritten as complete sentences.
+
+### Fixed
+- Poverty shown as 0% where PSA writes "*": now "<0.05%", with no change computed.
+
+## First public version — 2026-12-12
+
+### Added
+- Public repo and live app, *Mapping Philippine Progress*.
+- Overview with Bright spots (Metro Manila's 31% of GDP, Iligan's 6.0% a year, Basilan's 37-point poverty drop, 90 of 115 places where the poorest caught up) and Trouble spots (Palawan, Camarines Sur, 7 places with rising poverty, 25 where the poorest fell behind, Dinagat Islands); each card sets the map.
+- Layers for poverty to 2025, the poorest 40%'s income and middle families' income.
+- Place breakdown: latest figures, rank among cities or provinces, industries vs the national mix, a chart vs up to three places, dashed national line.
+- "Zoom to Metro Manila", a four-step tour, About, Why this matters, and Sources pages.
+- `01_clean.ipynb` (tidy tables in `data/interim/`, poverty with margins, income by tenth) and `02_eda.ipynb`; README.
+
+### Changed
+- GDP per person map in one blue; a bar over 3× the next is cut short; charts over time start at zero.
+- A poverty drop counts as clear only beyond PSA's margin of error; Makati and Taguig's growth is blank across their boundary changes.
+- The app reads `data/interim/`; code split into `app.py`, `app_pages/`, `src/ui.py`, `src/tables.py`; controls above the map.
+- `02_maps.ipynb` renamed `03_maps.ipynb`.
 
 ### Removed
-- `01_eda.ipynb`, replaced by `01_clean.ipynb` and `02_eda.ipynb`.
-- Separate Compare places and Industries tabs; both are now part of the place breakdown.
-- National totals as headline numbers.
+- `01_eda.ipynb` (split into `01_clean` and `02_eda`), separate Compare and Industries tabs, national totals as headline numbers.
 
-## [Unreleased] — CP1 to CP4
+## First dashboard — before 2026-12-12 (not tracked in git)
 
 ### Added
-- Streamlit dashboard (`app.py`) with a map, a year slider and the 10 highest or lowest places, for GDP per person, poverty rate and crowding.
-- Comparison of up to four places, with a line chart over time and a bar chart of changes.
-- `01_eda.ipynb`: data cleaning, all 117 PSA places matched to the map, and one map shape per place.
-- `02_maps.ipynb`: maps of GDP per person (2018–2025), poverty (2018, 2021, 2023) and people per square km (2015, 2020, 2024).
-- `src/download_psa.py`, which downloads the GDP, poverty and population files from PSA.
-- `src/prepare_data.py`, which cleans them into one table and stops if places are missing or duplicated.
-- Warning in the dashboard when Makati or Taguig's GDP per person is compared across 2020, because the population counted there changes.
-
-### Changed
-- Split `eda.ipynb` into `01_eda.ipynb` and `02_maps.ipynb`.
-- GDP maps use a log scale from red (poorest) to navy (richest).
+- Streamlit map with a year slider and the 10 highest or lowest places, for GDP per person, poverty and crowding; comparison of up to four places.
+- `01_eda.ipynb` (117 places matched to the map), `02_maps.ipynb`, `src/download_psa.py`, `src/prepare_data.py` (stops on missing or duplicate places).
+- Warning when Makati or Taguig's GDP per person is compared across 2020.

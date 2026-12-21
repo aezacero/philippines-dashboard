@@ -58,18 +58,17 @@ with st.container(horizontal=True, vertical_alignment="bottom"):
 
 if view == "growth" and start == end:
     st.info("Pick two different years to see growth.")
-    st.stop()
-
-layer = build_layer(tables, key, view, start, end, group)
-place = show_map(
-    layer,
-    tables,
-    load_shapes(),
-    prefix="map",
-    highlight_key="map_highlight",
-    highest=st.session_state.get("ranking_highest", True),
-)
-if place:
-    show_profile(place, tables, key, prefix="map")
 else:
-    st.caption("Click a bar or pick a place to see its breakdown.")
+    layer = build_layer(tables, key, view, start, end, group)
+    place = show_map(
+        layer,
+        tables,
+        load_shapes(),
+        prefix="map",
+        highlight_key="map_highlight",
+        highest=st.session_state.pop("ranking_highest", True),
+    )
+    if place:
+        show_profile(place, tables, key, prefix="map")
+    else:
+        st.caption("Click a bar or pick a place to see its breakdown.")
